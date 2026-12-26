@@ -197,7 +197,7 @@ const where = () => back('find', '選び直す') + `<h1>番組の場所をさが
   <a class="row" href="#find">出てこなかった（まだ載っていない番組もあります）</a>`;
 
 const spot = (p, n) => `<span><em>${p}</em>ページ目</span><span>上から<em>${n}</em>番目</span>`;
-const page = n => `<svg viewBox="0 0 60 100" aria-hidden="true">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => `<rect x="2" y="${i * 11 - 9}" width="56" height="8" rx="2" fill="${i === n ? '#ffd21f' : '#4a5c9e'}"/>`).join('')}</svg>`;
+const page = n => `<svg width="60" height="100" viewBox="0 0 60 100" aria-hidden="true">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => `<rect x="2" y="${i * 11 - 9}" width="56" height="8" rx="2" fill="${i === n ? '#ffd21f' : '#4a5c9e'}"/>`).join('')}</svg>`;
 const place = () => `<div class="hit spot"><div><b>${esc(memo.t) || 'さがした番組'}</b><p><i>${memo.h}番のHDD</i></p><p>${spot(memo.p, memo.n)}</p>${memo.fn ? `<p>「まとめ」を開いた中の</p><p>${spot(memo.fp, memo.fn)}</p>` : ''}</div>${page(memo.fn || memo.n)}</div>`;
 const memoPage = () => back('where', '別の番組をさがす') + `<h1>この番組の場所を、覚えました</h1>${place()}
   <a class="btn go" href="#look-1">見る手順へ ▶︎</a>
