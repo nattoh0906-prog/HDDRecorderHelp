@@ -11,8 +11,8 @@ h2{font-size:1.2rem;margin:1.4em 0 .3em}
 p{margin:.4em 0}.d{word-break:normal}
 a:focus-visible,button:focus-visible,input:focus-visible{outline:4px solid #f08a00;outline-offset:3px}
 small{font-size:.83rem}
-.cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}
-.card{display:flex;gap:16px;align-items:center;background:#e3f0f5;color:var(--ink);border-radius:16px;padding:16px;text-decoration:none;min-height:6rem}
+.cards{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}
+.card{display:flex;gap:16px;align-items:center;background:#e3f0f5;color:var(--ink);border-radius:16px;padding:10px 14px;text-decoration:none;min-height:5rem}
 .card:active,.row:active{background:#cbe2eb}
 .card b{display:block;font-size:1.15rem;line-height:1.4;word-break:normal}.card small{color:var(--soft);display:block}
 .card svg{flex:none;width:4.2rem;height:3.15rem}.card span{flex:1}

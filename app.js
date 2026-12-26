@@ -108,6 +108,7 @@ const hub = mode => {
 // ---------- 画面 ----------
 const back = (h, t) => `<a class="back" href="#${h}">◀︎ ${t}</a>`;
 const thumb = {
+  find: '<svg viewBox="3 5 88 66" aria-hidden="true"><path stroke="#0b4f6c" stroke-width="10" stroke-linecap="round" d="M58 48l17 16"/><circle cx="43" cy="32" r="23" fill="#ffd21f" stroke="#0b4f6c" stroke-width="8"/><path fill="#0b4f6c" d="M31 23h24v5H31zM31 31h24v5H31zM31 39h15v5H31z"/></svg>',
   list: '<svg viewBox="0 0 64 48" aria-hidden="true"><rect class="a" width="64" height="42" rx="5"/><path class="b" d="M8 9h48v7H8z"/><path class="c" d="M8 20h34v5H8zM8 29h40v5H8z"/><path class="a" d="M20 44h24v4H20z"/></svg>',
   guide: '<svg viewBox="0 0 64 48" aria-hidden="true"><rect class="a" y="4" width="64" height="44" rx="5"/><path class="a" d="M14 0h6v8h-6zM44 0h6v8h-6z"/><path class="c" d="M7 16h14v12H7zM25 16h14v12H25zM43 16h14v12H43zM7 31h14v11H7zM43 31h14v11H43z"/><path class="b" d="M25 31h14v11H25z"/></svg>',
   play: '<svg viewBox="0 0 64 48" aria-hidden="true"><circle class="a" cx="32" cy="24" r="23"/><path class="b" d="M25 13l19 11-19 11z"/></svg>',
@@ -118,7 +119,7 @@ const card = (h, pic, t, d) => `<a class="card" href="#${h}">${thumb[pic]}<span>
 function home() {
   return `<h1>何をしますか？</h1>
   <nav class="cards" aria-label="したいこと">
-    ${Object.entries(GUIDES).filter(([, g]) => g.pic).map(([k, g]) => card(g.start || k + '-1', g.pic, g.title, g.short)).join('')}
+    ${Object.entries(GUIDES).filter(([, g]) => g.pic).map(([k, g]) => card(g.start || k + '-1', g.pic, g.title, g.short)).join(card('where', 'find', '番組の場所をさがす', '何番のHDDにあるかを調べる'))}
     ${card('play', 'play', '早送り・巻戻し・一時停止', '番組を見ている途中の操作')}
     ${card('hdd', 'hdd', '外付けHDDを切り替える', '見たい番組が別のHDDにあるとき')}
   </nav>
@@ -166,8 +167,8 @@ const disks = n => `<div class="disks">${[1, 2, 3].map(i => {
 
 // 番組がどのHDDにあるかは、別アプリ「録画さがし」で調べる
 const FINDER = 'https://claude.ai/artifact/Y1V8hE1YuqAeHKi7ejNEDy';
-const byName = `<a class="btn go" href="#where">🔍 番組の名前でさがす ▶︎</a>`;
-const where = () => back('find', '選び直す') + `<h1>番組の名前でさがす</h1>
+const byName = `<a class="btn go" href="#where">🔍 番組の場所をさがす ▶︎</a>`;
+const where = () => back('find', '選び直す') + `<h1>番組の場所をさがす</h1>
   <a class="btn go" href="${FINDER}" target="_blank" rel="noopener">「録画さがし」を開く ↗︎</a>
   <p class="d">番組の名前を入れると、場所が出ます。</p>
   <div class="hit" role="img" aria-label="結果の例。USB-HDD 3、2ページ目、上から4番目"><b>番組の名前</b><p><i>USB-HDD 3</i><span><em>2</em>ページ目</span><span>上から<em>4</em>番目</span></p></div>
@@ -240,7 +241,7 @@ const INDEX = [
   ...Object.entries(PLACES).map(([n, p]) => ['usb-' + n, p.t, p.words]),
   ...PLAY.map(p => [p.id, p.t, p.words + p.d]),
   ...TROUBLE.map(t => [t.id, t.t, t.words + t.s.join('')]),
-  ['where', '番組の名前でさがす', '題名 タイトル 検索 どこ 何番 録画さがし'],
+  ['where', '番組の場所をさがす', '題名 タイトル 検索 どこ 何番 録画さがし'],
   ['drama', 'ドラマは、2番か3番にあります', 'ドラマ 連続'],
   ['movies', '映画のさがし方', '映画 シリーズ フォルダ まとめ 3番'],
   ['hdd', '外付けHDDのしくみ', '外付け USB ハードディスク つなぎ替え'],
