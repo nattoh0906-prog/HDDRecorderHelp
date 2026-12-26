@@ -26,7 +26,7 @@ const TV = {
 const PHOTOS = {
   usb1: ['録画一覧の画面。上に並んだ中から「USB-HDD」が選ばれている', 1400, 788, '実際のテレビ画面です。番組名はぼかしています。'],
   ...Object.fromEntries([1, 2, 3].map(n => [`usb${n}no`, [`録画一覧の画面の上の部分。「USB-HDD：登録番号 ${n}」と出ている`, 760, 150, `画面の上の部分です。${n}番のHDDのとき`]])),
-  movies: ['録画一覧に「映画」という名前のまとめが出ている', 760, 300, '赤い枠が「映画」のまとめです。場所は変わります。'],
+  movies: ['録画一覧に「映画」という名前のまとめが出ている', 760, 300, '「映画」の場所は、毎回変わります。'],
   home: ['ホーム画面。「初期設定／リモコン設定」が黄色い枠で囲まれている', 1200, 675],
   set1: ['初期設定／リモコン設定の画面。「HDD／ディスク／USB-HDD設定」が選ばれている', 1000, 810],
   set2: ['HDD／ディスク／USB-HDD設定の画面。「USB-HDD設定」が選ばれている', 1000, 740],
@@ -117,44 +117,42 @@ const helpOne = t => back('help', 'ほかの困りごと') + `<h1>${t.t}</h1>${t
   <ol class="fix">${t.s.map(x => `<li><span>${x}</span></li>`).join('')}</ol>${t.warn ? `<p class="warn">${t.warn}</p>` : ''}
   ${t.b ? remote(t.b) : ''}${t.link ? `<a class="row" href="#${t.link[0]}">${t.link[1]}</a>` : ''}`;
 
-const find = () => back('top', '最初の画面') + `<h1>何を見ますか？</h1><p class="d">選ぶと、どこに入っているかがわかります。</p>
-  <div class="rows">${[['usb-3', '映画', '外付けHDDの3番'], ['usb-2', 'ドラマ', '外付けHDDの2番（なければ3番）'], ['usb-1', 'バラエティ', '外付けHDDの1番'], ['rec-1', '録画したばかりの番組', 'レコーダーの中。「すべて」を選びます'], ['week-1', '最近2週間のテレビ番組', '自動で録画されています']]
-    .map(([h, t, d]) => `<a class="row" href="#${h}"><span>${t}<small>${d}</small></span></a>`).join('')}</div>`;
+// 3台のHDDの絵。n を渡すとその1台を目立たせ、渡さなければ押して選べる
+const disks = n => `<div class="disks">${[1, 2, 3].map(i => {
+  const p = PLACES[i], inner = `<i>${i}</i><em aria-hidden="true">${p.icon}</em><b>${p.name}</b>`;
+  return n ? `<div class="${i === n ? 'on' : 'off'}">${inner}</div>` : `<a href="#usb-${i}">${inner}</a>`;
+}).join('')}</div>`;
+
+const find = () => back('top', '最初の画面') + `<h1>何を見ますか？</h1>
+  <div class="tiles">${[['usb-3', '🎬', '映画', '3番'], ['usb-2', '🎭', 'ドラマ', '2番'], ['usb-1', '😆', 'バラエティ', '1番'], ['rec-1', '🆕', '録画したばかり', 'レコーダーの中'], ['week-1', '📅', '最近2週間', 'テレビの自動録画']]
+    .map(([h, e, t, d]) => `<a href="#${h}"><em aria-hidden="true">${e}</em><b>${t}</b><small>${d}</small></a>`).join('')}</div>`;
 
 const usb = n => {
   const p = PLACES[n];
-  return back('find', '何を見るか選び直す') + `<h1>${p.t}</h1><p class="d">${p.d}</p>
-  <h2>今つながっている番号を見る</h2>
-  <p class="d">「録画一覧」を押し、左右のボタンで「USB-HDD」を選ぶと、上に「登録番号」が出ます。</p>
+  return back('find', '選び直す') + `<h1>${p.t}</h1>${disks(n)}
+  <h2>今、何番がつながっていますか？</h2>
   ${tv(`usb${n}no`)}
-  <a class="row" href="#rec-1">「録画一覧」の出し方がわからない</a>
-  <h2>何番でしたか？</h2>
+  <p class="d">「録画一覧」で「USB-HDD」を選ぶと出ます。</p>
   <a class="btn go" href="#rec-5">${n}番だった。番組を選ぶ ▶</a>
-  <a class="btn go sub" href="#hddsw-1">ちがう番号だった。${n}番に切り替える ▶</a>
+  <a class="btn go sub" href="#hddsw-1">ちがう番号。${n}番に切り替える ▶</a>
+  <a class="row" href="#rec-1">番号の出し方がわからない</a>
   ${p.more ? `<a class="row" href="#${p.more[0]}">${p.more[1]}</a>` : ''}
   ${p.movies ? `<a class="row" href="#movies">映画のさがし方</a>` : ''}`;
 };
+const folder = (t, d) => `<div><svg viewBox="0 0 150 104" role="img" aria-label="「${t}」のまとめ"><path d="M4 14q0-8 8-8h42l12 14h72q8 0 8 8v64q0 8-8 8H12q-8 0-8-8z" fill="#ffd21f" stroke="#a87f00" stroke-width="3"/><text x="75" y="64" text-anchor="middle" font-size="${t.length > 4 ? 15 : 30}" font-weight="700" fill="#10222c">${t}</text></svg><b>${d}</b></div>`;
 const movies = () => back('usb-3', '3番のHDD') + `<h1>映画のさがし方</h1>
-  <p class="d">シリーズものは、「ハリー・ポッター」のように、シリーズの名前でまとまっています。</p>
-  <p class="d">それ以外の映画は、全部「映画」という名前のまとめに入っています。</p>
-  <p class="d">シリーズものでも、1本しか録画していなければ「映画」のほうにあります。</p>
+  <div class="folders">${folder('ハリー・ポッター', 'シリーズもの')}${folder('映画', 'それ以外は全部ここ')}</div>
   ${tv('movies')}
-  <h2>「映画」が見つからないとき</h2>
-  <p class="d">並び順は、録画を整理するたびに変わります。最後のページにあることも、途中のページにあることもあります。</p>
-  <p class="d">「スキップ」を押すと、1ページずつ動きます。右が次のページ、左が前のページです。</p>
-  <p class="d">見つけたら、選んで「決定」を押すと、中が開きます。</p>
+  <h2>見つからないときはページを動かす</h2>
   ${remote(['skipb', 'skipf'])}
   <a class="btn go" href="#rec-5">番組を選ぶ ▶</a>`;
 
-const hdd = () => back('top', '最初の画面') + `<h1>外付けHDDは、1台ずつしか使えません</h1>
-  <p class="d">外付けHDDは3台あります。黒いUSBハブのスイッチで、どれか1台だけを使います。</p>
+const hdd = () => back('top', '最初の画面') + `<h1>どのHDDを見ますか？</h1>
+  ${disks()}
+  <h2>切り替えの順番</h2>
+  <ol class="flow"><li>画面で<b>取り外し</b></li><li>スイッチを<b>全部「切」</b></li><li><b>1つだけ「入」</b></li></ol>
   ${hub('on')}
-  <div class="warn"><p>必ず守ってください</p><ul>
-    <li><span>先に、レコーダーの画面で「USB-HDDの取り外し」をする。</span></li>
-    <li><span>スイッチを全部「切」にしてから、1つだけ「入」にする。</span></li>
-    <li><span>2つ同時に「入」にしない。エラーになり、しばらく使えなくなります。</span></li></ul></div>
-  <h2>どれを見ますか？</h2>
-  ${[1, 2, 3].map(n => `<a class="row" href="#usb-${n}">${n}番　${PLACES[n].name}</a>`).join('')}
+  <p class="warn">2つ同時に「入」にしないでください。しばらく使えなくなります。</p>
   <a class="row" href="#recover">エラーが出た・動かなくなった</a>`;
 
 // ---------- 調べる ----------
@@ -214,7 +212,7 @@ let first = true;
 function draw() {
   const h = location.hash.slice(1);
   app.innerHTML = view(h);
-  app.querySelectorAll('h1,.card b,.card small,.d,.skip,.warn:not(:has(ul)),.warn li span,.fix li span').forEach(phrase);
+  app.querySelectorAll('h1,h2,.tiles b,.disks b,.flow b,.card b,.card small,.d,.skip,.warn:not(:has(ul)),.warn li span,.fix li span').forEach(phrase);
   document.body.classList.toggle('stepping', /^(rec|week|chap|hddsw)-/.test(h));
   scrollTo(0, 0);
   if (!first) app.focus({ preventScroll: true });
