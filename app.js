@@ -107,7 +107,7 @@ function step(key, n) {
   const g = GUIDES[key], s = g.steps[n - 1], total = g.steps.length;
   if (key === 'hddsw' && n === 1) setWas(0);
   const title = s.hub === 'on' && want ? `${want}番のスイッチを、1つだけ入れる` : s.hub === 'off' && was ? `この画面が出たら、${was}番のスイッチを切る` : s.t;
-  return `<div class="stepview"><div class="head"><p class="where">${g.title}</p>
+  return `<div class="stepview"><div class="head"><div class="bar"><p class="where">${g.title}</p>${s.end ? '' : `<a class="quit" href="#${key === 'hddsw' && n > 1 ? `quit-${n}` : 'top'}">✕ やめる</a>`}</div>
     <div class="dots" role="img" aria-label="全部で${total}つのうち${n}つめ">${g.steps.map((_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}<span>${n}／${total}</span></div>
     <h1>${title}</h1>${was && (s.tv === 'eject' || s.hub === 'off') ? `<p class="was">切るのは <b>${was}</b> 番</p>` : ''}${s.d ? `<p class="d">${s.d}</p>` : ''}${s.skip ? `<p class="skip">${s.skip}</p>` : ''}${s.warn ? `<p class="warn small">${s.warn}</p>` : ''}</div>
     <div class="pics">${s.end ? tv(s.tv) + (s.b ? remote(s.b) : '') : (s.hub && s.tv ? tv(s.tv) : '') + (s.hub ? hub(s.hub) : '') + (s.b ? remote(s.b) : '') + (s.tv && !s.hub ? tv(s.tv) : '')}</div>
@@ -158,6 +158,17 @@ const movies = () => back('usb-3', '3番のHDD') + `<h1>映画のさがし方</h
   ${remote(['skipb', 'skipf'])}
   <a class="btn go" href="#rec-5">番組を選ぶ ▶︎</a>`;
 
+// HDDの切り替えを途中でやめるとき。どこまで進んだかで、やめ方が変わる
+const quit = n => {
+  const go = GUIDES.hddsw.steps.findIndex(s => s.hub) + 1, ask = GUIDES.hddsw.steps.findIndex(s => s.ask) + 1;
+  const resume = c => `<a class="btn go ${c}" href="#hddsw-${n}">切り替えを続ける ▶︎</a>`, top = c => `<a class="btn go ${c}" href="#top">最初の画面へ</a>`;
+  if (n >= go) return `<h1>今やめると、外付けHDDが使えません</h1><p class="warn">あと少しです。最後まで進めてください。</p>
+    ${resume('')}${top('sub')}`;
+  return `<h1>テレビの画面を元に戻します</h1>${n >= ask
+    ? `<p class="d">「キャンセル」を選んで、「決定」を押します。そのあと「戻る」を何回か押します。</p>${remote(['right', 'ok', 'back'])}<p class="warn">もう「実行」で決定したときは、やめずに続けてください。</p>`
+    : `<p class="d">番組の画面に戻るまで、「戻る」を何回か押します。</p>${remote(['back'])}`}
+    ${top('')}${resume('sub')}`;
+};
 const already = () => back('hddsw-7', '番号を選び直す') + `<h1>もう${want}番がつながっています</h1>${disks(want || 1)}
   <p class="d">切り替えなくて大丈夫です。「キャンセル」を選んで「決定」を押します。</p>${remote(['right', 'ok'])}
   <a class="btn go" href="#rec-3">番組を選ぶ ▶︎</a>`;
@@ -197,7 +208,9 @@ function view(h) {
   if (h === 'help') return help();
   const u = h.match(/^usb-([123])$/);
   if (u) { setWant(+u[1]); return usb(want); }
-  if (!/^(rec|hddsw)-/.test(h) && h !== 'recover' && h !== 'movies' && h !== 'already') setWant(0);
+  if (!/^(rec|hddsw)-/.test(h) && h !== 'recover' && h !== 'movies' && h !== 'already' && !h.startsWith('quit-')) setWant(0);
+  const x = h.match(/^quit-(\d+)$/);
+  if (x && GUIDES.hddsw.steps[x[1] - 1]) return quit(+x[1]);
   if (h === 'movies') return movies();
   if (h === 'already' && want) return already();
   if (h === 'find') return find();
