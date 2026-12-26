@@ -10,6 +10,7 @@ const guide = (day, pick, mark) => `<div class="s-day ${mark ? 'mark' : ''}"><sp
   <div class="s-grid">${['A局', 'B局', 'C局', 'D局'].map(c => `<i>${c}</i>`).join('')}${
   ['ニュース', 'クイズ', 'アニメ', '料理', 'ドラマ', '音楽', 'バラエティ', '旅'].map((p, i) =>
     `<span class="${i === pick ? 'cur' : ''}">${p}</span>`).join('')}</div>`;
+const menu = (title, items, pick) => `<div class="s-top">${title}</div>` + items.map((x, i) => `<p class="${i === pick ? 'cur' : ''}">${x}</p>`).join('');
 const TV = {
   input: () => `<div class="s-in"><b>入力切換</b><p>テレビ</p><p class="cur">HDMI（レコーダー）</p><p>HDMI</p></div>`,
   on: () => `<div class="s-mid">レコーダーの画面</div>`,
@@ -20,6 +21,10 @@ const TV = {
   day: () => guide('12月19日（土）', -1, true),
   cell: () => guide('12月19日（土）', 4),
   menu: () => `<div class="s-in"><p>先頭から再生</p><p>番組消去</p><p>番組編集</p><p class="cur">チャプター一覧へ</p></div>`,
+  home: () => menu('ホーム', ['全機能から選ぶ', '設定する・その他の機能'], 0),
+  set1: () => menu('設定する・その他の機能', ['放送設定', '初期設定／リモコン設定', 'チャンネル録画設定'], 1),
+  set2: () => menu('初期設定／リモコン設定', ['HDD／ディスク／USB-HDD設定', '→ USB-HDD設定'], 0),
+  set3: () => menu('USB-HDD設定', ['USB-HDDの登録', 'USB-HDDの取り外し', 'USB-HDD登録の取り消し'], 1),
   chaps: () => `<div class="s-top">チャプター一覧</div><div class="s-ch">${[1, 2, 3, 4, 5, 6].map(n => `<span class="${n === 3 ? 'cur' : ''}">場面${n}</span>`).join('')}</div>`,
   play: () => `<div class="s-play"><svg viewBox="0 0 320 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#f4a259" d="M0 0h320v130H0z"/><circle cx="235" cy="62" r="26" fill="#ffe3a3"/><path fill="#8a4f7d" d="M0 92l70-46 60 40 50-28 80 40 60-22v54H0z"/><path fill="#3a2a4d" d="M0 112l90-22 90 20 140-16v36H0z"/></svg><div class="s-bar"><span>▶ 再生</span><i></i><span>0:12</span></div></div>`,
 };
@@ -28,6 +33,21 @@ const tv = k => `<figure class="tv"><div class="glass g-${k}" role="img" aria-la
 // ---------- リモコン（全体の位置 + 拡大） ----------
 const say = b => b.length > 2 && b.includes('up') && b.includes('ok') ? '矢印で選んで「決定」を押す' : '光っているボタンを押す';
 const remote = b => `<div class="rc"><div class="whole">${remoteSvg(b)}<small>場所</small></div><div class="zoom">${remoteSvg(b, true)}<small>${say(b)}</small></div></div>`;
+
+// ---------- USBハブの絵（差込口ごとにスイッチとランプ） ----------
+const HDDS = ['外付け1', '外付け2', '外付け3'];
+const hub = mode => {
+  const on = mode === 'on' ? 1 : -1, mark = mode === 'on' ? 1 : 0;
+  return `<figure class="hub"><svg viewBox="0 0 360 190" role="img" aria-label="USBハブの絵。${mode === 'on' ? '見たいHDDのスイッチを1つだけ入れる' : 'ついているスイッチを切る'}">
+    <rect x="6" y="84" width="348" height="98" rx="14" fill="#1d1f21"/>${[0, 1, 2, 3].map(i => {
+      const x = 52 + i * 85, name = HDDS[i];
+      return (name ? `<rect x="${x - 38}" y="6" width="76" height="46" rx="8" fill="#0b4f6c"/><text x="${x}" y="30" fill="#fff" font-size="16">${name}</text><path d="M${x} 52v32" stroke="#40545f" stroke-width="6"/>`
+        : `<text x="${x}" y="30" fill="#40545f" font-size="15">空き</text>`) +
+        (i === mark ? `<rect class="halo" x="${x - 32}" y="104" width="64" height="38" rx="12"/>` : '') +
+        `<rect x="${x - 25}" y="111" width="50" height="24" rx="6" fill="${i === mark ? '#ffd21f' : '#5a6972'}"/><text x="${x}" y="124" font-size="14" fill="${i === mark ? '#10222c' : '#fff'}">${i === on ? '入' : '切'}</text>
+        <circle cx="${x}" cy="162" r="6" fill="${i === on ? '#6fd3ff' : '#555'}"/>`;
+    }).join('')}</svg><figcaption>絵はイメージです。${mode === 'on' ? '例：外付け2を見るとき' : '例：外付け1を使っていたとき'}</figcaption></figure>`;
+};
 
 // ---------- 画面 ----------
 const back = (h, t) => `<a class="back" href="#${h}">◀ ${t}</a>`;
@@ -56,7 +76,7 @@ function step(key, n) {
   return `<div class="stepview"><div class="head"><p class="where">${g.title}</p>
     <div class="dots" role="img" aria-label="全部で${total}つのうち${n}つめ">${g.steps.map((_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}<span>${n}／${total}</span></div>
     <h1>${s.t}</h1><p class="d">${s.d}</p>${s.skip ? `<p class="skip">${s.skip}</p>` : ''}${s.warn ? `<p class="warn small">${s.warn}</p>` : ''}</div>
-    <div class="pics">${s.end ? tv(s.tv) : remote(s.b) + tv(s.tv)}</div>
+    <div class="pics">${s.end ? tv(s.tv) : s.hub ? hub(s.hub) : remote(s.b) + tv(s.tv)}</div>
     ${s.end ? (g.note ? `<p class="warn">${g.note}</p>` : '') + `<div class="after">${g.after.map(([h, t]) => `<a class="row" href="#${h}">${t}</a>`).join('')}</div>` : ''}</div>
     <div class="nav">${n > 1 ? `<a class="btn sub" href="#${key}-${n - 1}">◀ 前へ</a>` : `<a class="btn sub" href="#${g.from || 'top'}">◀ 前へ</a>`}
     ${s.end ? '<a class="btn" href="#top">おわる</a>' : `<a class="btn" href="#${key}-${n + 1}">できた。次へ ▶</a>`}</div>`;
@@ -76,8 +96,9 @@ const hdd = () => back('top', '最初の画面') + `<h1>外付けHDDは、1台�
   <p class="d">録画は4か所に分かれています。レコーダーの中の番組は、いつでも見られます。外付けHDDの番組は、そのHDDをつないでいるときだけ見られます。</p>
   <div class="disks"><div class="in"><b>内蔵HDD</b><small>レコーダーの中</small><em>いつでも見られる</em></div>
   <div class="ex">${[1, 2, 3].map(n => `<div class="${n === 1 ? 'on' : ''}"><b>外付け${n}</b><em>${n === 1 ? '1台だけつなぐ' : '休み'}</em></div>`).join('')}</div></div>
-  <p class="warn">ケーブルを急に抜かないでください。録画が壊れることがあります。抜く前に、レコーダーの画面で「USB-HDDの取り外し」をする必要があります。</p>
-  <h2>切り替え方</h2><p class="d">くわしい手順は準備中です。それまでは、切り替える前に家族に連絡してください。</p>
+  <p class="warn">いきなりスイッチを切ったり、ケーブルを抜いたりしないでください。録画が壊れることがあります。先に、レコーダーの画面で「USB-HDDの取り外し」をします。</p>
+  <h2>切り替え方</h2><p class="d">この手順は確認中です。切り替える前に、家族に連絡してください。</p>
+  <a class="row" href="#hddsw-1">切り替えの手順を見る</a>
   <a class="row" href="#rec-3">いまつないでいるHDDの番組を見る</a>`;
 
 // ---------- 調べる ----------
@@ -85,7 +106,7 @@ const INDEX = [
   ...Object.entries(GUIDES).map(([k, g]) => [k + '-1', g.title, g.words]),
   ...PLAY.map(p => [p.id, p.t, p.words + p.d]),
   ...TROUBLE.map(t => [t.id, t.t, t.words + t.s.join('')]),
-  ['hdd', '外付けHDDを切り替える', '外付け USB ハードディスク 切り替え つなぎ替え 交換'],
+  ['hdd', '外付けHDDのしくみ', '外付け USB ハードディスク つなぎ替え'],
 ];
 const norm = s => s.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 96));
 function search(q) {
@@ -99,7 +120,7 @@ function search(q) {
 
 // ---------- 切り替え ----------
 function view(h) {
-  const m = h.match(/^(rec|week|chap)-(\d+)$/);
+  const m = h.match(/^(rec|week|chap|hddsw)-(\d+)$/);
   if (m && GUIDES[m[1]].steps[m[2] - 1]) return step(m[1], +m[2]);
   if (h === 'play') return play();
   if (h === 'help') return help();
@@ -111,7 +132,7 @@ let first = true;
 function draw() {
   const h = location.hash.slice(1);
   app.innerHTML = view(h);
-  document.body.classList.toggle('stepping', /^(rec|week|chap)-/.test(h));
+  document.body.classList.toggle('stepping', /^(rec|week|chap|hddsw)-/.test(h));
   scrollTo(0, 0);
   if (!first) app.focus({ preventScroll: true });
   first = false;

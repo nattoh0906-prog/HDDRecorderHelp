@@ -7,7 +7,8 @@
 | 直したいもの | ファイル |
 | --- | --- |
 | 説明の文章・手順 | `content.js` |
-| 外付けHDDの切り替えの説明 | `app.js` の `hdd` |
+| 外付けHDDの切り替え手順 | `content.js` の `hddsw` |
+| 外付けHDDの名前・USBハブの絵 | `app.js` の `HDDS`・`hub` |
 | リモコンのボタンの位置・表示 | `remote.js` |
 | テレビ画面の絵 | `app.js` の `TV` |
 | 色・文字の大きさ | `style.css` |
