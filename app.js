@@ -49,6 +49,9 @@ const homemap = () => `<figure class="tv"><svg class="tabs" viewBox="0 0 380 214
   <figcaption>点線の「新着番組」から、黄色い所へ動きます。</figcaption></figure>`;
 const TABS = {
   homemap,
+  tabwait: () => `<figure class="tv"><svg class="tabs" viewBox="0 0 380 236" role="img" aria-label="「USB-HDD」がまだ出ていなければ待つ。出たら次へ">
+    <rect width="380" height="236" rx="8" fill="#d3d8e4"/>${[[0, '⏳ まだ出ていない → 待つ'], [118, '⭕ 出た → 次へ']].map(([y, t], ok) => `<text x="12" y="${y + 27}" class="l">${t}</text>` + LEFT.map((n, i) =>
+      `<rect x="${6 + i * 93}" y="${y + 42}" width="89" height="50" rx="6" ${i === 1 ? ok ? 'fill="#ffd21f" stroke="#10222c" stroke-width="3"' : 'fill="none" stroke="#b3261e" stroke-width="3" stroke-dasharray="7 5"' : 'fill="#fff"'}/>${i === 1 && !ok ? '' : `<text x="${50.5 + i * 93}" y="${y + 68}" font-size="16">${n}</text>`}`).join('')).join('')}</svg></figure>`,
   taball: () => tabs(LEFT, 3, 3, '「すべて」＝レコーダーの中'),
   tabusb: () => tabs(LEFT, 3, 1, '黄色い所まで動けば大丈夫です。') + tv('usb1'),
   tabkid: () => tabs(['すべて', '最新録画', 'ドラマ', '映画', '名前'], 0, 4, '名前のタブに、録画が入っています。'),
@@ -85,7 +88,7 @@ let want = 0;
 const setWant = n => { want = n; try { sessionStorage.setItem('want', n); } catch { /* 保存できない環境でも使える */ } };
 try { want = +sessionStorage.getItem('want') || 0; } catch { /* 同上 */ }
 // いまつながっていて、これから切るHDDの番号。画面を見て選んでもらう
-let at = 0; // 切り替えの途中なら、その番号
+let at = ''; // 手順の途中なら、その場所
 let was = 0;
 const setWas = n => { was = n; try { sessionStorage.setItem('was', n); } catch { /* 同上 */ } };
 try { was = +sessionStorage.getItem('was') || 0; } catch { /* 同上 */ }
@@ -134,27 +137,29 @@ function home() {
 
 function step(key, n) {
   const g = GUIDES[key], total = g.steps.length;
-  if (key === 'hddsw') { if (n === 1) setWas(0); at = n > 1 && !g.steps[n - 1].end ? n : 0; }
+  if (key === 'hddsw' && n === 1) setWas(0);
+  at = /^(hddsw|look)$/.test(key) && n > 1 && !g.steps[n - 1].end ? `${key}-${n}` : '';
   let s = g.steps[n - 1];
   if (s.all && !want) s = { ...s, ...s.all };
   const title = s.hub === 'on' && want ? `${want}番のスイッチを、1つだけ入れる` : s.hub === 'off' && was ? `この画面が出たら、${was}番のスイッチを切る` : s.t;
   return `<div class="stepview"><div class="head"><p class="where">${g.title}</p>
     <div class="dots" role="img" aria-label="全部で${total}つのうち${n}つめ">${g.steps.map((_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}<span>${n}／${total}</span></div>
     <h1>${title}</h1>${was && (s.tv === 'eject' || s.hub === 'off') ? `<p class="was">切るのは <b>${was}</b> 番</p>` : ''}${s.d ? `<p class="d">${s.d}</p>` : ''}${s.skip ? `<p class="skip">${s.skip}</p>` : ''}${s.warn ? `<p class="warn small">${s.warn}</p>` : ''}</div>
-    <div class="pics">${s.end ? tv(s.tv) + (s.b ? remote(s.b) : '') : (s.hub && s.tv ? tv(s.tv) : '') + (s.hub ? hub(s.hub) : '') + (s.b?.length ? remote(s.b, s.cap) : '') + (s.tv && !s.hub ? tv(s.tv) : '')}</div>
+    <div class="pics">${s.end ? tv(s.tv) + (s.b ? remote(s.b) : '') : (s.tv && (s.hub || s.next) ? tv(s.tv) : '') + (s.hub ? hub(s.hub) : '') + (s.b?.length ? remote(s.b, s.cap) : '') + (s.tv && !s.hub && !s.next ? tv(s.tv) : '')}</div>
+    ${s.next ? '<a class="row" href="#hddno">待っても出てこない</a>' : ''}
     ${seekDrama && key === 'hddsw' && s.end ? `<a class="btn go" href="#drama-${want}">ドラマをさがす ▶︎</a>` : ''}
     ${want === 3 && !seekDrama && (key === 'hddsw' && s.end || key === 'rec' && n === 5) ? '<a class="row" href="#movies">映画のさがし方</a>' : ''}
     ${s.end ? (g.note ? `<p class="warn">${g.note}</p>` : '') + `<div class="after">${g.after.map(([h, t]) => `<a class="row" href="#${h}">${t}</a>`).join('')}</div>` : ''}</div>
     <div class="nav${s.ask ? ' ask' : ''}">${n > 1 ? `<a class="btn sub" href="#${key}-${n - 1}">◀︎ 前へ</a>` : `<a class="btn sub" href="#${key === 'look' && seekDrama ? 'drama' : key === 'look' && want ? `usb-${want}` : g.from || 'top'}">◀︎ 前へ</a>`}
     ${s.ask ? [1, 2, 3].map(i => `<a class="btn" data-was="${i}" href="#${s.ask === 'look' ? seekDrama ? `drama-${i}` : (i === want || !want ? 'rec-5' : 'hddsw-1') : i === want ? 'already' : `${key}-${n + 1}`}" aria-label="${i}番">${i}</a>`).join('')
-      : s.end ? '<a class="btn" href="#top">おわる</a>' : `<a class="btn" href="#${key}-${n + 1}">できた。次へ ▶︎</a>`}</div>`;
+      : s.end ? '<a class="btn" href="#top">おわる</a>' : `<a class="btn" href="#${key}-${n + 1}">${s.next || 'できた。次へ ▶︎'}</a>`}</div>`;
 }
 
 const play = () => `<h1>番組を見ている途中の操作</h1><p class="d">したいことを選ぶと、押すボタンが出ます。</p>
   <div class="rows"><a class="row" href="#scene-1">好きな場面へ移動する</a>${PLAY.filter(p => !p.hide).map(p => `<a class="row" href="#${p.id}">${p.t}</a>`).join('')}<a class="row" href="#chap-1">チャプターの一覧から見る</a></div>`;
 const playOne = p => back('play', 'ほかの操作') + `<h1>${p.t}</h1><p class="d">${p.d}</p>${remote(p.b)}`;
 
-const goon = () => at ? `<a class="btn go" href="#hddsw-${at}">切り替えの続きに戻る ▶︎</a>` : '';
+const goon = () => at ? `<a class="btn go" href="#${at}">${at.startsWith('hddsw') ? '切り替え' : '手順'}の続きに戻る ▶︎</a>` : '';
 const help = () => `<h1>どうしましたか？</h1>${goon()}
   <div class="rows">${TROUBLE.map(t => `<a class="row" href="#${t.id}">${t.t}</a>`).join('')}</div>`;
 const helpOne = t => back('help', 'ほかの困りごと') + `<h1>${t.t}</h1>${t.top ? `<p class="warn">${t.top}</p>` : ''}${t.toplink ? `<a class="row" href="#${t.toplink[0]}">${t.toplink[1]}</a>` : ''}<p class="d">${t.d || '上から順に試してください。'}</p>
@@ -268,7 +273,7 @@ function view(h) {
   if (u) { setWant(+u[1]); seekDrama = false; return usb(want); }
   const dr = h.match(/^drama-([123])$/);
   if (dr) { setWant(+dr[1]); seekDrama = true; return dramaIn(want); }
-  if (!/^(rec|hddsw|look|kid)-/.test(h) && h !== 'recover' && h !== 'movies' && h !== 'already' && !h.startsWith('quit-') && !(at && (h === 'help' || TROUBLE.some(t => t.id === h)))) { setWant(0); at = 0; seekDrama = h === 'drama'; }
+  if (!/^(rec|hddsw|look|kid)-/.test(h) && h !== 'recover' && h !== 'movies' && h !== 'already' && !h.startsWith('quit-') && !(at && (h === 'help' || TROUBLE.some(t => t.id === h)))) { setWant(0); at = ''; seekDrama = h === 'drama'; }
   const x = h.match(/^quit-(\d+)$/);
   if (x && GUIDES.hddsw.steps[x[1] - 1]) return quit(+x[1]);
   if (h === 'movies') return movies();
