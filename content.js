@@ -16,14 +16,25 @@ const LISTOPEN = { t: '「録画一覧」を押す', b: ['reclist'], tv: 'taball
 const LISTUSB = { ...LISTOPEN, d: '「USB-HDD」が出ていないときは、15秒ほど待ちます。' };
 const TOUSB = { t: '左を2回押して、「USB-HDD」にする', b: ['left'], cap: '左を2回押す', tv: 'tabusb', d: '' };
 
+// 外付けHDDの番組を選んで、始まるまで
+const PICK = [
+  { t: '上下のボタンで番組を選び、「決定」を押す', b: ['up', 'down', 'ok'], tv: 'pick',
+    d: '「まとめ」と付いた番組は、「決定」を押すと中が開きます。見たい回を選んで、もう一度「決定」を押します。', warn: LISTWARN },
+  { t: '番組が始まります', b: ['stop'], tv: 'play',
+    d: '見るのをやめるときは「停止」を押します。途中まで見た番組は、前に止めた所から始まります。', end: true },
+];
+const PICKED = [['scene-1', '好きな場面へ移動したい'], ['play', '早送りや一時停止をしたい'], ['hddno', '外付けHDDの番組が出てこない']];
+
 const GUIDES = {
   look: {
     title: '外付けHDDの番組を見る', words: '', from: 'find', hide: true,
     steps: [LISTUSB, TOUSB,
-      { t: '画面の番号は、何番ですか？', tv: 'usbask', ask: 'look', d: '赤い枠の所の番号を見て、下の数字を押してください。' }],
+      { t: '画面の番号は、何番ですか？', tv: 'usbask', ask: 'look', d: '赤い枠の所の番号を見て、下の数字を押してください。' },
+      ...PICK],
+    after: PICKED,
   },
   rec: {
-    title: '録画した映画・ドラマを見る', short: '前に録画して、残してある番組', pic: 'list', start: 'find', from: 'find',
+    title: '録画した映画・ドラマを見る', head: '録画したばかりの番組を見る', short: '前に録画して、残してある番組', pic: 'list', start: 'find', from: 'find',
     words: '録画 映画 ドラマ 見たい 再生 録画一覧 保存',
     steps: [
       LISTOPEN,
@@ -91,10 +102,9 @@ const GUIDES = {
     steps: [
       LISTUSB,
       { ...TOUSB, tv: 'tabno', d: '右上の番号が、見たい番号なら大丈夫です。' },
-      { t: '上下のボタンで番組を選び、「決定」を押す', b: ['up', 'down', 'ok'], tv: 'pick', d: '「まとめ」と付いた番組は、「決定」を押すと中が開きます。', end: true },
+      ...PICK,
     ],
-    note: LISTWARN,
-    after: [['play', '早送りや一時停止をしたい'], ['hddno', '外付けHDDの番組が出てこない'], ['recover', 'エラーが出た・動かなくなった']],
+    after: PICKED,
   },
 };
 
