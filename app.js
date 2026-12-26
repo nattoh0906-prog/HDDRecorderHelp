@@ -226,7 +226,7 @@ const quit = n => {
     : `<p class="d">番組の画面に戻るまで、「戻る」を何回か押します。</p>${remote(['back'])}`}
     ${top('')}${resume('sub')}`;
 };
-const already = () => back('hddsw-8', '番号を選び直す') + `<h1>もう${want}番がつながっています</h1>${disks(want || 1)}
+const already = () => back(`hddsw-${GUIDES.hddsw.steps.findIndex(s => s.ask) + 1}`, '番号を選び直す') + `<h1>もう${want}番がつながっています</h1>${disks(want || 1)}
   <p class="d">切り替えなくて大丈夫です。「キャンセル」を選んで「決定」を押します。</p>${remote(['right', 'ok'])}
   <a class="btn go" href="#rec-3">番組を選ぶ ▶︎</a>`;
 
