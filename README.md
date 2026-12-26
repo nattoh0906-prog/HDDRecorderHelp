@@ -11,6 +11,7 @@
 | 外付けHDDの名前・USBハブの絵 | `app.js` の `HDDS`・`hub` |
 | リモコンの写真 | `remote.jpg` |
 | 写真の上で光らせるボタンの位置 | `remote.js` |
+| どのHDDに何が入っているか | `content.js` の `PLACES` |
 | テレビ画面の写真 | `screens/`、`app.js` の `PHOTOS` |
 | テレビ画面の絵（写真がない画面） | `app.js` の `TV` |
 | 色・文字の大きさ | `style.css` |

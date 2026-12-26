@@ -25,7 +25,8 @@ const TV = {
 // 実際の画面の写真（screens/）。[説明, 幅, 高さ]
 const PHOTOS = {
   usb1: ['録画一覧の画面。上に並んだ中から「USB-HDD」が選ばれている', 1400, 788, '実際のテレビ画面です。番組名はぼかしています。'],
-  usb1no: ['録画一覧の画面の上の部分。「USB-HDD：登録番号 1」と出ている', 760, 150, '画面の上の部分です。例：1番のHDD'],
+  ...Object.fromEntries([1, 2, 3].map(n => [`usb${n}no`, [`録画一覧の画面の上の部分。「USB-HDD：登録番号 ${n}」と出ている`, 760, 150, `画面の上の部分です。${n}番のHDDのとき`]])),
+  movies: ['録画一覧に「映画」という名前のまとめが出ている', 760, 300, '赤い枠が「映画」のまとめです。場所は変わります。'],
   home: ['ホーム画面。「初期設定／リモコン設定」が黄色い枠で囲まれている', 1200, 675],
   set1: ['初期設定／リモコン設定の画面。「HDD／ディスク／USB-HDD設定」が選ばれている', 1000, 810],
   set2: ['HDD／ディスク／USB-HDD設定の画面。「USB-HDD設定」が選ばれている', 1000, 740],
@@ -35,7 +36,7 @@ const PHOTOS = {
 };
 const photo = (k, [alt, w, h, cap = '実際のテレビ画面です。']) => `<figure class="tv"><img src="screens/${k}.jpg" alt="${alt}" width="${w}" height="${h}"><figcaption>${cap}</figcaption></figure>`;
 const drawn = k => `<figure class="tv"><div class="glass g-${k}" role="img" aria-label="テレビ画面のイメージ">${TV[k]()}</div><figcaption>画面はイメージです。実際と少し違います。</figcaption></figure>`;
-const tv = k => PHOTOS[k] ? photo(k, PHOTOS[k]) : drawn(k);
+const tv = k => k === 'usbno' ? tv(`usb${want || 1}no`) : PHOTOS[k] ? photo(k, PHOTOS[k]) : drawn(k);
 
 // ---------- リモコン（全体の位置 + 拡大） ----------
 const ARROWS = ['up', 'down', 'left', 'right'];
@@ -46,15 +47,19 @@ const say = b => {
 const remote = b => `<div class="rc"><div class="whole">${remoteSvg(b)}<small>場所</small></div><div class="zoom">${remoteSvg(b, true)}<small>${say(b)}</small></div></div>`;
 
 // ---------- USBハブの絵（差込口ごとにスイッチとランプ） ----------
+// 見たいHDDの番号（1〜3）。選んでいないときは 0
+let want = 0;
+const setWant = n => { want = n; try { sessionStorage.setItem('want', n); } catch { /* 保存できない環境でも使える */ } };
+try { want = +sessionStorage.getItem('want') || 0; } catch { /* 同上 */ }
 const HDDS = ['1番', '2番', '3番'];
 const HUB = {
   // [入っているスイッチ, 光らせるスイッチ, 説明, 例]
   off: [-1, [2], 'ついているスイッチを切る', '例：3番のHDDを使っていたとき'],
   none: [-1, [], '全部のスイッチが切れている', '全部「切」になっている'],
-  on: [0, [0], '見たいHDDのスイッチを1つだけ入れる', '例：1番のHDDを見たいとき'],
 };
 const hub = mode => {
-  const [on, marks, alt, note] = HUB[mode];
+  const n = want || 1;
+  const [on, marks, alt, note] = mode === 'on' ? [n - 1, [n - 1], `左から${n}番目のスイッチだけを入れる`, `${want ? '' : '例：'}${n}番のHDDを見たいとき`] : HUB[mode];
   return `<figure class="hub"><svg viewBox="0 0 380 216" role="img" aria-label="USBハブの絵。${alt}">
     <path d="M0 122h30" stroke="#1d1f21" stroke-width="12"/><rect x="22" y="56" width="354" height="154" rx="16" fill="#1d1f21"/>${[0, 1, 2, 3].map(i => {
       const x = 75 + i * 83, lit = marks.includes(i);
@@ -81,7 +86,7 @@ const card = (h, pic, t, d) => `<a class="card" href="#${h}">${thumb[pic]}<span>
 function home() {
   return `<h1>何をしますか？</h1>
   <nav class="cards" aria-label="したいこと">
-    ${Object.entries(GUIDES).filter(([, g]) => g.pic).map(([k, g]) => card(k + '-1', g.pic, g.title, g.short)).join('')}
+    ${Object.entries(GUIDES).filter(([, g]) => g.pic).map(([k, g]) => card(g.start || k + '-1', g.pic, g.title, g.short)).join('')}
     ${card('play', 'play', '早送り・巻戻し・一時停止', '番組を見ている途中の操作')}
     ${card('hdd', 'hdd', '外付けHDDを切り替える', '見たい番組が別のHDDにあるとき')}
   </nav>
@@ -94,8 +99,9 @@ function step(key, n) {
   const g = GUIDES[key], s = g.steps[n - 1], total = g.steps.length;
   return `<div class="stepview"><div class="head"><p class="where">${g.title}</p>
     <div class="dots" role="img" aria-label="全部で${total}つのうち${n}つめ">${g.steps.map((_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}<span>${n}／${total}</span></div>
-    <h1>${s.t}</h1><p class="d">${s.d}</p>${s.skip ? `<p class="skip">${s.skip}</p>` : ''}${s.warn ? `<p class="warn small">${s.warn}</p>` : ''}</div>
+    <h1>${s.hub === 'on' && want ? `${want}番のスイッチを、1つだけ入れる` : s.t}</h1><p class="d">${s.d}</p>${s.skip ? `<p class="skip">${s.skip}</p>` : ''}${s.warn ? `<p class="warn small">${s.warn}</p>` : ''}</div>
     <div class="pics">${s.end ? tv(s.tv) + (s.b ? remote(s.b) : '') : (s.hub && s.tv ? tv(s.tv) : '') + (s.hub ? hub(s.hub) : '') + (s.b ? remote(s.b) : '') + (s.tv && !s.hub ? tv(s.tv) : '')}</div>
+    ${want === 3 && (key === 'hddsw' && s.end || key === 'rec' && n === 5) ? '<a class="row" href="#movies">映画のさがし方</a>' : ''}
     ${s.end ? (g.note ? `<p class="warn">${g.note}</p>` : '') + `<div class="after">${g.after.map(([h, t]) => `<a class="row" href="#${h}">${t}</a>`).join('')}</div>` : ''}</div>
     <div class="nav">${n > 1 ? `<a class="btn sub" href="#${key}-${n - 1}">◀ 前へ</a>` : `<a class="btn sub" href="#${g.from || 'top'}">◀ 前へ</a>`}
     ${s.end ? '<a class="btn" href="#top">おわる</a>' : `<a class="btn" href="#${key}-${n + 1}">できた。次へ ▶</a>`}</div>`;
@@ -111,6 +117,35 @@ const helpOne = t => back('help', 'ほかの困りごと') + `<h1>${t.t}</h1>${t
   <ol class="fix">${t.s.map(x => `<li><span>${x}</span></li>`).join('')}</ol>${t.warn ? `<p class="warn">${t.warn}</p>` : ''}
   ${t.b ? remote(t.b) : ''}${t.link ? `<a class="row" href="#${t.link[0]}">${t.link[1]}</a>` : ''}`;
 
+const find = () => back('top', '最初の画面') + `<h1>何を見ますか？</h1><p class="d">選ぶと、どこに入っているかがわかります。</p>
+  <div class="rows">${[['usb-3', '映画', '外付けHDDの3番'], ['usb-2', 'ドラマ', '外付けHDDの2番（なければ3番）'], ['usb-1', 'バラエティ', '外付けHDDの1番'], ['rec-1', '録画したばかりの番組', 'レコーダーの中。「すべて」を選びます'], ['week-1', '最近2週間のテレビ番組', '自動で録画されています']]
+    .map(([h, t, d]) => `<a class="row" href="#${h}"><span>${t}<small>${d}</small></span></a>`).join('')}</div>`;
+
+const usb = n => {
+  const p = PLACES[n];
+  return back('find', '何を見るか選び直す') + `<h1>${p.t}</h1><p class="d">${p.d}</p>
+  <h2>今つながっている番号を見る</h2>
+  <p class="d">「録画一覧」を押し、左右のボタンで「USB-HDD」を選ぶと、上に「登録番号」が出ます。</p>
+  ${tv(`usb${n}no`)}
+  <a class="row" href="#rec-1">「録画一覧」の出し方がわからない</a>
+  <h2>何番でしたか？</h2>
+  <a class="btn go" href="#rec-5">${n}番だった。番組を選ぶ ▶</a>
+  <a class="btn go sub" href="#hddsw-1">ちがう番号だった。${n}番に切り替える ▶</a>
+  ${p.more ? `<a class="row" href="#${p.more[0]}">${p.more[1]}</a>` : ''}
+  ${p.movies ? `<a class="row" href="#movies">映画のさがし方</a>` : ''}`;
+};
+const movies = () => back('usb-3', '3番のHDD') + `<h1>映画のさがし方</h1>
+  <p class="d">シリーズものは、「ハリー・ポッター」のように、シリーズの名前でまとまっています。</p>
+  <p class="d">それ以外の映画は、全部「映画」という名前のまとめに入っています。</p>
+  <p class="d">シリーズものでも、1本しか録画していなければ「映画」のほうにあります。</p>
+  ${tv('movies')}
+  <h2>「映画」が見つからないとき</h2>
+  <p class="d">並び順は、録画を整理するたびに変わります。最後のページにあることも、途中のページにあることもあります。</p>
+  <p class="d">「スキップ」を押すと、1ページずつ動きます。右が次のページ、左が前のページです。</p>
+  <p class="d">見つけたら、選んで「決定」を押すと、中が開きます。</p>
+  ${remote(['skipb', 'skipf'])}
+  <a class="btn go" href="#rec-5">番組を選ぶ ▶</a>`;
+
 const hdd = () => back('top', '最初の画面') + `<h1>外付けHDDは、1台ずつしか使えません</h1>
   <p class="d">外付けHDDは3台あります。黒いUSBハブのスイッチで、どれか1台だけを使います。</p>
   ${hub('on')}
@@ -118,18 +153,17 @@ const hdd = () => back('top', '最初の画面') + `<h1>外付けHDDは、1台�
     <li><span>先に、レコーダーの画面で「USB-HDDの取り外し」をする。</span></li>
     <li><span>スイッチを全部「切」にしてから、1つだけ「入」にする。</span></li>
     <li><span>2つ同時に「入」にしない。エラーになり、しばらく使えなくなります。</span></li></ul></div>
-  <h2>今つながっているHDDの調べ方</h2>
-  <p class="d">「録画一覧」を押し、左右のボタンで「USB-HDD」を選ぶと、上に番号が出ます。</p>
-  ${tv('usb1no')}
-  <a class="btn go" href="#hddsw-1">切り替えを始める ▶</a>
-  <a class="row" href="#rec-3">いまつないでいるHDDの番組を見る</a>
+  <h2>どれを見ますか？</h2>
+  ${[1, 2, 3].map(n => `<a class="row" href="#usb-${n}">${n}番　${PLACES[n].name}</a>`).join('')}
   <a class="row" href="#recover">エラーが出た・動かなくなった</a>`;
 
 // ---------- 調べる ----------
 const INDEX = [
   ...Object.entries(GUIDES).map(([k, g]) => [k + '-1', g.title, g.words]),
+  ...Object.entries(PLACES).map(([n, p]) => ['usb-' + n, p.t, p.words]),
   ...PLAY.map(p => [p.id, p.t, p.words + p.d]),
   ...TROUBLE.map(t => [t.id, t.t, t.words + t.s.join('')]),
+  ['movies', '映画のさがし方', '映画 シリーズ フォルダ まとめ 3番'],
   ['hdd', '外付けHDDのしくみ', '外付け USB ハードディスク つなぎ替え'],
 ];
 const norm = s => s.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 96));
@@ -148,6 +182,11 @@ function view(h) {
   if (m && GUIDES[m[1]].steps[m[2] - 1]) return step(m[1], +m[2]);
   if (h === 'play') return play();
   if (h === 'help') return help();
+  const u = h.match(/^usb-([123])$/);
+  if (u) { setWant(+u[1]); return usb(want); }
+  if (!/^(rec|hddsw)-/.test(h) && h !== 'recover' && h !== 'movies') setWant(0);
+  if (h === 'movies') return movies();
+  if (h === 'find') return find();
   if (h === 'hdd') return hdd();
   const p = PLAY.find(x => x.id === h), t = TROUBLE.find(x => x.id === h);
   return p ? playOne(p) : t ? helpOne(t) : home();
