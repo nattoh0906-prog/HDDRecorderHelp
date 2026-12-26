@@ -137,7 +137,7 @@ function step(key, n) {
   let s = g.steps[n - 1];
   if (s.all && !want) s = { ...s, ...s.all };
   const title = s.hub === 'on' && want ? `${want}番のスイッチを、1つだけ入れる` : s.hub === 'off' && was ? `この画面が出たら、${was}番のスイッチを切る` : s.t;
-  return `<div class="stepview"><div class="head"><div class="bar"><p class="where">${g.title}</p>${s.end ? '' : `<a class="quit" href="#${key === 'hddsw' && n > 1 ? `quit-${n}` : 'top'}">✕ やめる</a>`}</div>
+  return `<div class="stepview"><div class="head"><p class="where">${g.title}</p>
     <div class="dots" role="img" aria-label="全部で${total}つのうち${n}つめ">${g.steps.map((_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}<span>${n}／${total}</span></div>
     <h1>${title}</h1>${was && (s.tv === 'eject' || s.hub === 'off') ? `<p class="was">切るのは <b>${was}</b> 番</p>` : ''}${s.d ? `<p class="d">${s.d}</p>` : ''}${s.skip ? `<p class="skip">${s.skip}</p>` : ''}${s.warn ? `<p class="warn small">${s.warn}</p>` : ''}</div>
     <div class="pics">${s.end ? tv(s.tv) + (s.b ? remote(s.b) : '') : (s.hub && s.tv ? tv(s.tv) : '') + (s.hub ? hub(s.hub) : '') + (s.b?.length ? remote(s.b, s.cap) : '') + (s.tv && !s.hub ? tv(s.tv) : '')}</div>
@@ -148,11 +148,11 @@ function step(key, n) {
       : s.end ? '<a class="btn" href="#top">おわる</a>' : `<a class="btn" href="#${key}-${n + 1}">できた。次へ ▶︎</a>`}</div>`;
 }
 
-const play = () => back('top', '最初の画面') + `<h1>番組を見ている途中の操作</h1><p class="d">したいことを選ぶと、押すボタンが出ます。</p>
+const play = () => `<h1>番組を見ている途中の操作</h1><p class="d">したいことを選ぶと、押すボタンが出ます。</p>
   <div class="rows"><a class="row" href="#scene-1">好きな場面へ移動する</a>${PLAY.filter(p => !p.hide).map(p => `<a class="row" href="#${p.id}">${p.t}</a>`).join('')}<a class="row" href="#chap-1">チャプターの一覧から見る</a></div>`;
 const playOne = p => back('play', 'ほかの操作') + `<h1>${p.t}</h1><p class="d">${p.d}</p>${remote(p.b)}`;
 
-const help = () => back('top', '最初の画面') + `<h1>どうしましたか？</h1>
+const help = () => `<h1>どうしましたか？</h1>
   <div class="rows">${TROUBLE.map(t => `<a class="row" href="#${t.id}">${t.t}</a>`).join('')}</div>`;
 const helpOne = t => back('help', 'ほかの困りごと') + `<h1>${t.t}</h1>${t.top ? `<p class="warn">${t.top}</p>` : ''}${t.toplink ? `<a class="row" href="#${t.toplink[0]}">${t.toplink[1]}</a>` : ''}<p class="d">${t.d || '上から順に試してください。'}</p>
   <ol class="fix">${t.s.map(x => `<li><span>${x}</span></li>`).join('')}</ol>${t.warn ? `<p class="warn">${t.warn}</p>` : ''}
@@ -164,15 +164,15 @@ const disks = n => `<div class="disks">${[1, 2, 3].map(i => {
   return n ? `<div class="${i === n ? 'on' : 'off'}">${inner}</div>` : `<a href="#usb-${i}">${inner}</a>`;
 }).join('')}</div>`;
 
-const find = () => back('top', '最初の画面') + `<h1>何を見ますか？</h1>
+const find = () => `<h1>何を見ますか？</h1>
   <div class="tiles">${[['usb-3', '🎬', '映画', '3番'], ['usb-2', '🎭', 'ドラマ', '2番'], ['usb-1', '😆', 'バラエティ', '1番'], ['rec-1', '🆕', '録画したばかり', 'レコーダーの中'], ['kid-1', '👦', '子どもの番組', 'レコーダーの中'], ['week-1', '📅', '最近2週間の民放', '日テレ・朝日・TBS・フジ']]
     .map(([h, e, t, d]) => `<a href="#${h}"><em aria-hidden="true">${e}</em><b>${t}</b><small>${d}</small></a>`).join('')}</div>`;
 
 const usb = n => {
   const p = PLACES[n];
   return back('find', '選び直す') + `<h1>${p.t}</h1>${disks(n)}
-  <a class="btn go" href="#look-1">テレビをつけるところから ▶︎</a>
-  <a class="btn go sub" href="#look-3">もうレコーダーの画面が出ている ▶︎</a>
+  <a class="btn go" href="#look-1">テレビをつける所から ▶︎</a>
+  <a class="btn go sub" href="#look-3">もう画面が出ている ▶︎</a>
   ${p.more ? `<a class="row" href="#${p.more[0]}">${p.more[1]}</a>` : ''}
   ${p.movies ? `<a class="row" href="#movies">映画のさがし方</a>` : ''}`;
 };
@@ -199,7 +199,7 @@ const already = () => back('hddsw-8', '番号を選び直す') + `<h1>もう${wa
   <p class="d">切り替えなくて大丈夫です。「キャンセル」を選んで「決定」を押します。</p>${remote(['right', 'ok'])}
   <a class="btn go" href="#rec-3">番組を選ぶ ▶︎</a>`;
 
-const hdd = () => back('top', '最初の画面') + `<h1>どのHDDを見ますか？</h1>
+const hdd = () => `<h1>どのHDDを見ますか？</h1>
   ${disks()}
   <h2>切り替えの順番</h2>
   <ol class="flow"><li>画面で<b>取り外し</b></li><li>スイッチを<b>全部「切」</b></li><li><b>1つだけ「入」</b></li></ol>
@@ -263,10 +263,16 @@ function phrase(el) {
   }
   el.classList.add('phrase');
 }
+const title = document.querySelector('header a');
 let first = true;
 function draw() {
   const h = location.hash.slice(1);
   app.innerHTML = view(h);
+  // 左上のボタン。最初の画面では題名、ほかの画面では「最初の画面へ」
+  const isHome = !!app.querySelector('.cards'), m = h.match(/^hddsw-(\d+)$/), mid = m && +m[1] > 1 && +m[1] < GUIDES.hddsw.steps.length;
+  title.className = isHome ? '' : 'home';
+  title.href = mid ? `#quit-${m[1]}` : '#top';
+  title.innerHTML = isHome ? '録画の見かた' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 12h3v9h5v-6h4v6h5v-9h3z"/></svg>最初の画面へ';
   app.querySelectorAll('h1,h2,.tiles b,.disks b,.flow b,.card b,.card small,.d,.skip,.warn:not(:has(ul)),.warn li span,.fix li span').forEach(phrase);
   document.body.classList.toggle('stepping', /^(rec|week|scene|chap|hddsw|look)-/.test(h));
   scrollTo(0, 0);
