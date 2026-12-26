@@ -66,7 +66,7 @@ const PHOTOS = {
 };
 const photo = (k, [alt, w, h, cap = '実際のテレビ画面です。']) => `<figure class="tv p-${k}"><img src="screens/${k}.webp" decoding="sync" alt="${alt}" width="${w}" height="${h}"><figcaption>${cap}</figcaption></figure>`;
 const drawn = k => `<figure class="tv"><div class="glass g-${k}" role="img" aria-label="テレビ画面のイメージ">${TV[k]()}</div><figcaption>画面はイメージです。実際と少し違います。</figcaption></figure>`;
-const tv = k => TABS[k] ? TABS[k]() : k === 'usbask' ? tv('usb1no') : k === 'usbno' ? tv(`usb${want || 1}no`) : PHOTOS[k] ? photo(k, PHOTOS[k]) : drawn(k);
+const tv = k => TABS[k] ? TABS[k]() : k === 'usbask' ? photo('usb1no', [...PHOTOS.usb1no.slice(0, 3), '例です。番号は毎回変わります。']) : k === 'usbno' ? tv(`usb${want || 1}no`) : PHOTOS[k] ? photo(k, PHOTOS[k]) : drawn(k);
 
 // ---------- リモコン（全体の位置 + 拡大） ----------
 const ARROWS = ['up', 'down', 'left', 'right'];
@@ -134,7 +134,6 @@ function step(key, n) {
   if (key === 'hddsw' && n === 1) setWas(0);
   at = /^(hddsw|look|after)$/.test(key) && (n > 1 || key === 'after') && !g.steps[n - 1].end ? `${key}-${n}` : '';
   let s = g.steps[n - 1];
-  if (s.all && !want) s = { ...s, ...s.all };
   const title = s.hub === 'on' && want ? `${want}番のスイッチを、1つだけ入れる` : s.hub === 'off' && was ? `この画面が出たら、${was}番のスイッチを切る` : s.t;
   // 切り替えの最後は「番組を見る」へ。ドラマをさがしている途中なら、そのHDDの中をさがす画面へ
   const last = key === 'hddsw' && n === total, found = key === 'after' && n === 2 && seekDrama;
@@ -143,15 +142,24 @@ function step(key, n) {
     <div class="dots" role="img" aria-label="全部で${total}つのうち${n}つめ">${g.steps.map((_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}<span>${n}／${total}</span></div>
     <h1>${title}</h1>${was && (s.tv === 'eject' || s.hub === 'off') ? `<p class="was">切るのは <b>${was}</b> 番</p>` : ''}${s.d ? `<p class="d">${s.d}</p>` : ''}${s.skip ? `<p class="skip">${s.skip}</p>` : ''}${s.warn ? `<p class="warn small">${s.warn}</p>` : ''}</div>
     <div class="pics">${s.end ? tv(s.tv) + (s.b ? remote(s.b) : '') : (s.hub && s.tv ? tv(s.tv) : '') + (s.hub ? hub(s.hub) : '') + (s.b?.length ? remote(s.b, s.cap) : '') + (s.tv && !s.hub ? tv(s.tv) : '')}</div>
-    ${want === 3 && !seekDrama && (key === 'after' && s.end || key === 'rec' && n === 5) ? '<a class="row" href="#movies">映画のさがし方</a>' : ''}
+    ${want === 3 && !seekDrama && (key === 'after' && s.end || key === 'rec' && n === 4) ? '<a class="row" href="#movies">映画のさがし方</a>' : ''}
     ${s.end ? (g.note ? `<p class="warn">${g.note}</p>` : '') + `<div class="after">${g.after.map(([h, t]) => `<a class="row" href="#${h}">${t}</a>`).join('')}</div>` : ''}</div>
     <div class="nav${s.ask ? ' ask' : ''}">${n > 1 ? `<a class="btn sub" href="#${key}-${n - 1}">◀︎ 前へ</a>` : `<a class="btn sub" href="#${key === 'look' && seekDrama ? 'drama' : key === 'look' && want ? `usb-${want}` : g.from || 'top'}">◀︎ 前へ</a>`}
-    ${s.ask ? [1, 2, 3].map(i => `<a class="btn" data-was="${i}" href="#${s.ask === 'look' ? seekDrama ? `drama-${i}` : (i === want || !want ? 'rec-5' : 'hddsw-1') : i === want ? 'already' : `${key}-${n + 1}`}" aria-label="${i}番">${i}</a>`).join('')
+    ${s.ask ? [1, 2, 3].map(i => `<a class="btn" data-was="${i}" href="#${s.ask === 'look' ? seekDrama ? `drama-${i}` : (i === want || !want ? 'rec-4' : 'hddsw-1') : i === want ? 'already' : `${key}-${n + 1}`}" aria-label="${i}番">${i}</a>`).join('')
       : s.end ? '<a class="btn" href="#top">おわる</a>' : `<a class="btn${last || found ? ' lit' : ''}" href="#${href}">${label} ▶︎</a>`}</div>`;
 }
 
-const play = () => `<h1>番組を見ている途中の操作</h1><p class="d">したいことを選ぶと、押すボタンが出ます。</p>
-  <div class="rows"><a class="row" href="#scene-1">好きな場面へ移動する</a>${PLAY.filter(p => !p.hide).map(p => `<a class="row" href="#${p.id}">${p.t}</a>`).join('')}<a class="row" href="#chap-1">チャプターの一覧から見る</a></div>`;
+// よく使う操作は、リモコンのボタンと同じ並びの絵で選ぶ。[行き先, ボタンの字, 記号, したいこと]
+const KEYS = [
+  ['rew', '早戻し', 'M23 3v14l-10-7zM12 3v14L2 10z', '巻き戻す'], ['ff', '早送り', 'M3 3v14l10-7zM14 3v14l10-7z', '早送りする'],
+  ['back10', '10秒戻し', '', '少し戻る'], ['skip30', '30秒送り', '', 'CMを飛ばす'],
+  ['pause', '一時停止', 'M6 3h5v14H6zM15 3h5v14h-5z', '少し止める'], ['resume', '再生', 'M7 2v16l14-8z', 'ふつうに見る'],
+  ['stop', '停止', 'M6 3h14v14H6z', 'やめる'], ['scene-1', '再生メニュー', '', '好きな場面へ'],
+];
+const play = () => `<h1>見ている途中の操作</h1>
+  <div class="keys">${KEYS.map(([h, k, g, t]) => `<a href="#${h}"><i>${g ? `<svg viewBox="0 0 26 20" aria-hidden="true"><path d="${g}"/></svg>` : ''}${k}</i><b>${t}</b></a>`).join('')}</div>
+  <h2>そのほか</h2>
+  <div class="rows">${PLAY.filter(p => !p.hide && !KEYS.some(([h]) => h === p.id)).map(p => `<a class="row" href="#${p.id}">${p.t}</a>`).join('')}<a class="row" href="#chap-1">チャプターの一覧から見る</a></div>`;
 const playOne = p => back('play', 'ほかの操作') + `<h1>${p.t}</h1><p class="d">${p.d}</p>${remote(p.b)}`;
 
 const goon = () => at ? `<a class="btn go" href="#${at}">${at.startsWith('hddsw') ? '切り替え' : '手順'}の続きに戻る ▶︎</a>` : '';
@@ -190,19 +198,19 @@ const drama = () => back('find', '選び直す') + `<h1>ドラマは、2番か3�
   <h2>名前でわからないとき</h2>
   <p class="d">今つながっているほうから、さがします。</p>
   <a class="btn go sub" href="#look-1">テレビをつける所から ▶︎</a>
-  <a class="btn go sub" href="#look-3">もう画面が出ている ▶︎</a>`;
+  <a class="btn go sub" href="#look-3">レコーダーの画面が出ている ▶︎</a>`;
 const dramaIn = n => n === 1
   ? `<h1>今は、1番のバラエティです</h1>${disks(1)}<p class="d">ドラマのHDDに切り替えます。まず3番、なければ2番を見ます。</p>
   <a class="btn go" href="#go-3">3番に切り替える ▶︎</a>`
   : `<h1>今は${n}番です。この中からさがします</h1>${disks(n)}${remote(['skipb', 'skipf', 'up', 'down'], '「スキップ」でページ、上下で番組')}
-  <a class="btn go" href="#rec-5">見つけた。番組を見る ▶︎</a>
+  <a class="btn go" href="#rec-4">見つけた。番組を見る ▶︎</a>
   <a class="btn go sub" href="#go-${5 - n}">なかった。${5 - n}番に切り替える ▶︎</a>`;
 
 const usb = n => {
   const p = PLACES[n];
   return back('find', '選び直す') + `<h1>${p.t}</h1>${disks(n)}
   <a class="btn go" href="#look-1">テレビをつける所から ▶︎</a>
-  <a class="btn go sub" href="#look-3">もう画面が出ている ▶︎</a>
+  <a class="btn go sub" href="#look-3">レコーダーの画面が出ている ▶︎</a>
   ${p.more ? `<a class="row" href="#${p.more[0]}">${p.more[1]}</a>` : ''}
   ${p.movies ? `<a class="row" href="#movies">映画のさがし方</a>` : ''}`;
 };
@@ -212,7 +220,7 @@ const movies = () => back('usb-3', '3番のHDD') + `<h1>映画のさがし方</h
   ${tv('movies')}
   <h2>見つからないときはページを動かす</h2>
   ${remote(['skipb', 'skipf'])}
-  <a class="btn go" href="#rec-5">番組を選ぶ ▶︎</a>`;
+  <a class="btn go" href="#rec-4">番組を選ぶ ▶︎</a>`;
 
 // HDDの切り替えを途中でやめるとき。どこまで進んだかで、やめ方が変わる
 const quit = n => {
@@ -229,7 +237,7 @@ const quit = n => {
 };
 const already = () => back(`hddsw-${GUIDES.hddsw.steps.findIndex(s => s.ask) + 1}`, '番号を選び直す') + `<h1>もう${want}番がつながっています</h1>${disks(want || 1)}
   <p class="d">切り替えなくて大丈夫です。「キャンセル」を選んで「決定」を押します。</p>${remote(['right', 'ok'])}
-  <a class="btn go" href="#rec-3">番組を選ぶ ▶︎</a>`;
+  <a class="btn go" href="#after-1">番組を見る ▶︎</a>`;
 
 const hdd = () => `<h1>どのHDDを見ますか？</h1>
   ${disks()}
