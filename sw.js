@@ -1,5 +1,5 @@
 // いつも新しい内容を優先し、電波がないときは前回の内容を出す
-const CACHE = 'guide-v43';
+const CACHE = 'guide-v44';
 const FILES = ['./', 'index.html', 'style.css', 'remote.js', 'content.js', 'app.js', 'manifest.webmanifest', 'icon.svg', 'icon.png', 'remote.webp',
   ...['input', 'home', 'home2', 'set1', 'set2', 'set3', 'eject', 'ejectno', 'ready', 'usb1', 'usb1no', 'usb2no', 'usb3no', 'movies', 'ch', 'chday', 'chcell', 'pmenu', 'toscene', 'scenes'].map(n => `screens/${n}.webp`)];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); });
