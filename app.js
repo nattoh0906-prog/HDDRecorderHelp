@@ -6,7 +6,6 @@ const rows = ['映画「夏の手紙」', '<em>まとめ</em>ドラマ「港町�
 const list = (tab, pick) => `<div class="s-top">録画一覧</div><div class="s-tabs">${(tab === 3 ? ['すべて', 'ドラマ', '映画', '名前'] : ['USB-HDD', 'おまかせ', 'すべて']).map((x, i) =>
   `<span class="${i === tab ? 'sel' : ''}">${x}</span>`).join('')}</div>` +
   rows.map((r, i) => `<p class="${i === pick ? 'cur' : ''}">${r}</p>`).join('');
-const around = on => `<div class="s-around"><span>新着番組・通常録画など</span><i>番組の<br>映像</i><b class="${on ? 'cur' : ''}">シ<br>｜<br>ン<br>一<br>覧</b><span>似たものおすすめ</span></div>`;
 const TV = {
   on: () => `<div class="s-mid">レコーダーの画面</div>`,
   list: () => list(2, 0),
@@ -14,9 +13,6 @@ const TV = {
   pickkid: () => list(3, 1),
   menu: () => `<div class="s-in"><p>先頭から再生</p><p>番組消去</p><p>番組編集</p><p class="cur">チャプター一覧へ</p></div>`,
   chaps: () => `<div class="s-top">チャプター一覧</div><div class="s-ch">${[1, 2, 3, 4, 5, 6].map(n => `<span class="${n === 3 ? 'cur' : ''}">場面${n}</span>`).join('')}</div>`,
-  pmenu: () => around(false),
-  toscene: () => around(true),
-  scenes: () => `<div class="s-top">シーン一覧</div><p>19:00　オープニング</p><p>19:04　前半</p><p class="cur">19:32　後半</p><p>19:50　ダイジェスト</p>`,
   play: () => `<div class="s-play"><svg viewBox="0 0 320 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#f4a259" d="M0 0h320v130H0z"/><circle cx="235" cy="62" r="26" fill="#ffe3a3"/><path fill="#8a4f7d" d="M0 92l70-46 60 40 50-28 80 40 60-22v54H0z"/><path fill="#3a2a4d" d="M0 112l90-22 90 20 140-16v36H0z"/></svg><div class="s-bar"><span>▶︎ 再生</span><i></i><span>0:12</span></div></div>`,
 };
 // 実際の画面の写真（screens/）。[説明, 幅, 高さ]
@@ -55,6 +51,9 @@ const PHOTOS = {
   ch: ['チャンネル録画一覧の画面。放送局ごとに、時間の順で番組が並んでいる', 1400, 805],
   chday: ['左の日付と、下の「青 前日」が赤い枠で囲まれている', 800, 392, '左の日付が、前の日に変わります。'],
   chcell: ['番組表の一部。選んでいる番組がオレンジ色になっている', 750, 312, 'オレンジ色が、今選んでいる番組です。'],
+  pmenu: ['「再生メニュー」の画面。番組のまわりに、上は通常録画、右はシーン一覧、下は似たものおすすめ、左はすべて、と字が出ている', 1280, 720, '字は実際の画面です。番組は絵です。'],
+  toscene: ['「再生メニュー」の画面の右側。縦に書かれた「シーン一覧」が赤い枠で囲まれている', 420, 300, '画面の右はしを大きくしたところです。'],
+  scenes: ['シーン一覧。時刻と場面の名前が縦に並び、1つが黄色い枠で囲まれている', 516, 600, '実際の画面の右側です。番組名はぼかしています。'],
   home2: ['「ホーム」を押した直後の画面。「新着番組」が黄色い枠で囲まれている', 1200, 675],
   home: ['ホーム画面。「初期設定／リモコン設定」が黄色い枠で囲まれている', 1200, 675],
   set1: ['初期設定／リモコン設定の画面。「HDD／ディスク／USB-HDD設定」が選ばれている', 1000, 810],
