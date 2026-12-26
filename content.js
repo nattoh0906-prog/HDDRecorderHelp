@@ -21,21 +21,20 @@ const LISTWARN = '「黄」は番組を消すボタンです。押さないで�
 // 「録画一覧」は「すべて」（レコーダーの中）で開く。外付けHDDは左へ2つ
 const LISTOPEN = { t: '「録画一覧」を押す', b: ['reclist'], tv: 'taball', d: '最初は「すべて」が開きます。これは、レコーダーの中の番組です。' };
 // 「USB-HDD」は、出るまで15秒くらいかかることがある
-const LISTUSB = { ...LISTOPEN, d: '「USB-HDD」が出ていないときは、15秒ほど待ちます。', all: LISTOPEN };
+const LISTUSB = { ...LISTOPEN, d: '「USB-HDD」が出ていないときは、15秒ほど待ちます。' };
 const TOUSB = { t: '左を2回押して、「USB-HDD」にする', b: ['left'], cap: '左を2回押す', tv: 'tabusb', d: '' };
 
 const GUIDES = {
   look: {
     title: '外付けHDDの番組を見る', words: '', from: 'find', hide: true,
-    steps: [...START, { ...LISTUSB, all: 0 }, TOUSB,
+    steps: [...START, LISTUSB, TOUSB,
       { t: '画面の番号は、何番ですか？', tv: 'usbask', ask: 'look', d: '赤い枠の所の番号を見て、下の数字を押してください。' }],
   },
   rec: {
     title: '録画した映画・ドラマを見る', short: '前に録画して、残してある番組', pic: 'list', start: 'find', from: 'find',
     words: '録画 映画 ドラマ 見たい 再生 録画一覧 保存',
     steps: [...START,
-      LISTUSB,
-      { ...TOUSB, all: { t: '「すべて」のままで大丈夫です', b: [], tv: 'taball', d: '外付けHDDの番組を見たいときだけ、左を2回押して「USB-HDD」にします。' } },
+      LISTOPEN,
       { t: '上下のボタンで番組を選び、「決定」を押す', b: ['up', 'down', 'ok'], tv: 'pick',
         d: '「まとめ」と付いた番組は、「決定」を押すと中が開きます。見たい回を選んで、もう一度「決定」を押します。', warn: LISTWARN },
       { t: '番組が始まります', b: ['stop'], tv: 'play',
@@ -98,7 +97,7 @@ const GUIDES = {
   after: {
     title: '切り替えたHDDの番組を見る', words: '', from: 'hddsw-9', hide: true,
     steps: [
-      { ...LISTUSB, all: 0 },
+      LISTUSB,
       { ...TOUSB, tv: 'tabno', d: '右上の番号が、見たい番号なら大丈夫です。' },
       { t: '上下のボタンで番組を選び、「決定」を押す', b: ['up', 'down', 'ok'], tv: 'pick', d: '「まとめ」と付いた番組は、「決定」を押すと中が開きます。', end: true },
     ],
@@ -139,7 +138,7 @@ const PLAY = [
 const TROUBLE = [
   { id: 'recover', t: '外付けHDDを切り替えたら、エラーになった', words: 'エラー リカバリー 復旧 回復 失敗 スイッチ 2つ 動かない 固まった USB ハブ',
     top: '電源は絶対に切らないでください。コンセントも抜かないでください。', d: 'レコーダーが自分で直しています。終わるまで待ってください。',
-    s: ['何も押さずに、そのまま待つ。しばらくは何もできません。', 'USBハブのスイッチも、さわらない。', '終わって、いつもの画面に戻ったら使えます。', '長く待っても戻らないときは、電源を切らずに家族へ連絡する。'] },
+    s: ['何も押さずに、そのまま待つ。しばらくは何もできません。', 'USBハブのスイッチも、さわらない。', '終わって、いつもの画面に戻ったら使えます。', '長く待っても戻らないときは、電源を切らずに、このアプリをくれた人へ連絡する。'] },
   { id: 'black', t: '画面が映らない・真っ黒', words: '映らない 真っ黒 信号がありません 入力',
     s: ['テレビの電源が入っているか確かめる。', '「テレビ入力切換」を押して、「Panasonic BD」にする。すぐ下の「BD」は別の機械。', 'レコーダー本体の電源ボタンを押して、電源を入れる。'], b: ['input'] },
   { id: 'remote', t: 'リモコンが効かない', words: 'リモコン 反応しない 電池 U30',
