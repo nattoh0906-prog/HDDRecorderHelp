@@ -142,20 +142,20 @@ function step(key, n) {
   at = /^(hddsw|look|after)$/.test(key) && (n > 1 || key !== 'hddsw') && !g.steps[n - 1].end ? `${key}-${n}` : '';
   let s = g.steps[n - 1];
   // 番組を選ぶ手順で、覚えた場所を出す
-  const here = s.tv === 'pick' && memo && want === memo.h;
+  const ext = s.tv === 'pick' && key !== 'rec', here = ext && memo && want === memo.h;
   if (here) s = { ...s, b: ['skipb', 'skipf', 'up', 'down', 'ok'], cap: '「スキップ」でページ、上下で番組', d: '「スキップ」でページを動かし、上下で番組を選びます。' };
   const title = s.hub === 'on' && want ? `${want}番のスイッチを、1つだけ入れる` : s.hub === 'off' && was ? `この画面が出たら、${was}番のスイッチを切る` : s.t;
   // 切り替えの最後は「番組を見る」へ。ドラマをさがしている途中なら、そのHDDの中をさがす画面へ
   const last = key === 'hddsw' && n === total, found = key === 'after' && n === 2 && seekDrama;
   const [href, label] = last ? ['after-1', seekDrama ? '🎭 ドラマをさがす' : '📺 番組を見る'] : found ? [`drama-${want}`, '🎭 ドラマをさがす'] : [`${key}-${n + 1}`, 'できた。次へ'];
-  return `<div class="stepview"><div class="head"><p class="where">${g.title}</p>
+  return `<div class="stepview"><div class="head"><p class="where">${g.head || g.title}</p>
     <div class="dots" role="img" aria-label="全部で${total}つのうち${n}つめ">${g.steps.map((_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}<span>${n}／${total}</span></div>
     <h1>${title}</h1>${was && (s.tv === 'eject' || s.hub === 'off') ? `<p class="was">切るのは <b>${was}</b> 番</p>` : ''}${s.d ? `<p class="d">${s.d}</p>` : ''}${s.skip ? `<p class="skip">${s.skip}</p>` : ''}${s.warn ? `<p class="warn small">${s.warn}</p>` : ''}</div>
     ${here ? place() : s.tv === 'pick' ? seek : ''}<div class="pics">${s.end ? tv(s.tv) + (s.b ? remote(s.b, s.cap) : '') : (s.hub && s.tv ? tv(s.tv) : '') + (s.hub ? hub(s.hub) : '') + (s.b?.length ? remote(s.b, s.cap) : '') + (s.tv && !s.hub ? tv(s.tv) : '')}</div>
-    ${want === 3 && !seekDrama && !here && !(memo && s.end) && (key === 'after' && s.end || key === 'rec' && n === 2) ? '<a class="row" href="#movies">映画のさがし方</a>' : ''}
+    ${want === 3 && !seekDrama && !here && ext ? '<a class="row" href="#movies">映画のさがし方</a>' : ''}
     ${s.end ? (g.note ? `<p class="warn">${g.note}</p>` : '') + `<div class="after">${g.after.map(([h, t]) => `<a class="row" href="#${h}">${t}</a>`).join('')}</div>` : ''}</div>
     <div class="nav${s.ask ? ' ask' : ''}">${n > 1 ? `<a class="btn sub" href="#${key}-${n - 1}">◀︎ 前へ</a>` : `<a class="btn sub" href="#${key === 'look' && seekDrama ? 'drama' : key === 'look' && want ? `usb-${want}` : g.from || 'top'}">◀︎ 前へ</a>`}
-    ${s.ask ? [1, 2, 3].map(i => `<a class="btn" data-was="${i}" href="#${s.ask === 'look' ? seekDrama ? `drama-${i}` : (i === want || !want ? 'rec-2' : 'hddsw-1') : i === want ? 'already' : `${key}-${n + 1}`}" aria-label="${i}番">${i}</a>`).join('')
+    ${s.ask ? [1, 2, 3].map(i => `<a class="btn" data-was="${i}" href="#${s.ask === 'look' ? seekDrama ? `drama-${i}` : (i === want || !want ? `${key}-${n + 1}` : 'hddsw-1') : i === want ? 'already' : `${key}-${n + 1}`}" aria-label="${i}番">${i}</a>`).join('')
       : s.end ? '<a class="btn" href="#top">おわる</a>' : `<a class="btn${last || found ? ' lit' : ''}" href="#${href}">${label} ▶︎</a>`}</div>`;
 }
 
@@ -221,7 +221,7 @@ const dramaIn = n => n === 1
   ? `<h1>今は、1番のバラエティです</h1>${disks(1)}<p class="d">ドラマのHDDに切り替えます。まず3番、なければ2番を見ます。</p>
   <a class="btn go" href="#go-3">3番に切り替える ▶︎</a>`
   : `<h1>今は${n}番です。この中からさがします</h1>${disks(n)}${remote(['skipb', 'skipf', 'up', 'down'], '「スキップ」でページ、上下で番組')}
-  <a class="btn go" href="#rec-2">見つけた。番組を見る ▶︎</a>
+  <a class="btn go" href="#look-4">見つけた。番組を見る ▶︎</a>
   <a class="btn go sub" href="#go-${5 - n}">なかった。${5 - n}番に切り替える ▶︎</a>
   ${seek}`;
 
@@ -238,7 +238,7 @@ const movies = () => back('usb-3', '3番のHDD') + `<h1>映画のさがし方</h
   ${tv('movies')}
   <h2>見つからないときはページを動かす</h2>
   ${remote(['skipb', 'skipf'])}
-  <a class="btn go" href="#rec-2">番組を選ぶ ▶︎</a>`;
+  ${goon() || '<a class="btn go" href="#look-1">見る手順へ ▶︎</a>'}`;
 
 // HDDの切り替えを途中でやめるとき。どこまで進んだかで、やめ方が変わる
 const quit = n => {
@@ -267,7 +267,7 @@ const hdd = () => `<h1>どのHDDを見ますか？</h1>
 
 // ---------- 調べる ----------
 const INDEX = [
-  ...Object.entries(GUIDES).filter(([, g]) => !g.hide).map(([k, g]) => [k + '-1', g.title, g.words]),
+  ...Object.entries(GUIDES).filter(([, g]) => !g.hide).map(([k, g]) => [g.start || k + '-1', g.title, g.words]),
   ...Object.entries(PLACES).map(([n, p]) => ['usb-' + n, p.t, p.words]),
   ...PLAY.map(p => [p.id, p.t, p.words + p.d]),
   ...TROUBLE.map(t => [t.id, t.t, t.words + t.s.join('')]),
@@ -294,7 +294,7 @@ function view(h) {
   if (h === 'play') return play();
   if (h === 'help') return help();
   const u = h.match(/^usb-([123])$/);
-  if (u) { setWant(+u[1]); seekDrama = false; return usb(want); }
+  if (u) { setWant(+u[1]); seekDrama = false; at = ''; return usb(want); }
   const dr = h.match(/^drama-([123])$/);
   if (dr) { setWant(+dr[1]); seekDrama = true; return dramaIn(want); }
   if (!/^(rec|hddsw|look|kid|after)-/.test(h) && h !== 'recover' && h !== 'movies' && h !== 'already' && !h.startsWith('quit-') && !(at && (h === 'help' || TROUBLE.some(t => t.id === h)))) { setWant(0); at = ''; seekDrama = h === 'drama'; }
