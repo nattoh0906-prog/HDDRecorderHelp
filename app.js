@@ -138,16 +138,17 @@ function step(key, n) {
   let s = g.steps[n - 1];
   if (s.all && !want) s = { ...s, ...s.all };
   const title = s.hub === 'on' && want ? `${want}番のスイッチを、1つだけ入れる` : s.hub === 'off' && was ? `この画面が出たら、${was}番のスイッチを切る` : s.t;
+  const toDrama = seekDrama && key === 'hddsw' && s.end;
   return `<div class="stepview"><div class="head"><p class="where">${g.title}</p>
     <div class="dots" role="img" aria-label="全部で${total}つのうち${n}つめ">${g.steps.map((_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}<span>${n}／${total}</span></div>
     <h1>${title}</h1>${was && (s.tv === 'eject' || s.hub === 'off') ? `<p class="was">切るのは <b>${was}</b> 番</p>` : ''}${s.d ? `<p class="d">${s.d}</p>` : ''}${s.skip ? `<p class="skip">${s.skip}</p>` : ''}${s.warn ? `<p class="warn small">${s.warn}</p>` : ''}</div>
     <div class="pics">${s.end ? tv(s.tv) + (s.b ? remote(s.b) : '') : (s.hub && s.tv ? tv(s.tv) : '') + (s.hub ? hub(s.hub) : '') + (s.b?.length ? remote(s.b, s.cap) : '') + (s.tv && !s.hub ? tv(s.tv) : '')}</div>
-    ${seekDrama && key === 'hddsw' && s.end ? `<a class="btn go" href="#drama-${want}">ドラマをさがす ▶︎</a>` : ''}
+    ${toDrama ? `<a class="btn go big" href="#drama-${want}"><span>🎭 ドラマをさがす ▶︎</span></a>` : ''}
     ${want === 3 && !seekDrama && (key === 'hddsw' && s.end || key === 'rec' && n === 5) ? '<a class="row" href="#movies">映画のさがし方</a>' : ''}
     ${s.end ? (g.note ? `<p class="warn">${g.note}</p>` : '') + `<div class="after">${g.after.map(([h, t]) => `<a class="row" href="#${h}">${t}</a>`).join('')}</div>` : ''}</div>
     <div class="nav${s.ask ? ' ask' : ''}">${n > 1 ? `<a class="btn sub" href="#${key}-${n - 1}">◀︎ 前へ</a>` : `<a class="btn sub" href="#${key === 'look' && seekDrama ? 'drama' : key === 'look' && want ? `usb-${want}` : g.from || 'top'}">◀︎ 前へ</a>`}
     ${s.ask ? [1, 2, 3].map(i => `<a class="btn" data-was="${i}" href="#${s.ask === 'look' ? seekDrama ? `drama-${i}` : (i === want || !want ? 'rec-5' : 'hddsw-1') : i === want ? 'already' : `${key}-${n + 1}`}" aria-label="${i}番">${i}</a>`).join('')
-      : s.end ? '<a class="btn" href="#top">おわる</a>' : `<a class="btn" href="#${key}-${n + 1}">できた。次へ ▶︎</a>`}</div>`;
+      : s.end ? `<a class="btn${toDrama ? ' sub' : ''}" href="#top">おわる</a>` : `<a class="btn" href="#${key}-${n + 1}">できた。次へ ▶︎</a>`}</div>`;
 }
 
 const play = () => `<h1>番組を見ている途中の操作</h1><p class="d">したいことを選ぶと、押すボタンが出ます。</p>
