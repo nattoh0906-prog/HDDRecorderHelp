@@ -336,6 +336,14 @@ const MENU = [
   ['play', '操作', 'M2 5l8 7-8 7zM12 5h3.5v14H12zM18 5h3.5v14H18z'],
   ['help', '困った', 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM10.8 6h2.6v8h-2.6zM10.8 15.6h2.6v2.6h-2.6z'],
 ];
+const foot = document.getElementById('foot');
+// ページの下のほうが画面の外にはみ出して表示されたら、その分だけ下のメニューを持ち上げる
+if (window.IntersectionObserver && window.parent !== window) {
+  new IntersectionObserver(es => {
+    const { boundingClientRect: a, intersectionRect: b } = es.at(-1), over = b.height ? Math.round(a.bottom - b.bottom) : 0;
+    document.documentElement.style.setProperty('--lift', `${over > 3 && over < 160 ? over : 0}px`);
+  }, { threshold: Array.from({ length: 201 }, (_, i) => i / 200) }).observe(document.body);
+}
 let first = true;
 function draw() {
   const h = location.hash.slice(1);
@@ -345,6 +353,7 @@ function draw() {
   if (h === 'forget') { keep(null); location.replace('#find'); return; }
   fresh();
   app.innerHTML = view(h);
+  foot.replaceChildren(...app.querySelectorAll('.nav'));
   // 下のタブ。HDDの切り替え中は、いきなり離れず案内をはさむ
   const step = h.match(/^hddsw-(\d+)$/), busy = step && +step[1] > 1;
   const now = app.querySelector('.cards') ? 'top' : h === 'play' || /^scene-/.test(h) || PLAY.some(p => p.id === h) ? 'play' : h === 'help' || TROUBLE.some(t => t.id === h) ? 'help' : 'find';
@@ -357,11 +366,11 @@ function draw() {
   }
   app.querySelectorAll('h1,h2,.tiles b,.disks b,.flow b,.card b,.card small,.d,.skip,.warn:not(:has(ul)),.warn li span,.fix li span').forEach(phrase);
   document.body.classList.toggle('stepping', /^(rec|week|scene|hddsw|look|after)-/.test(h));
-  scrollTo(0, 0);
+  document.getElementById('scroll').scrollTop = 0;
   if (!first) app.focus({ preventScroll: true });
   first = false;
 }
-app.addEventListener('click', e => { const n = e.target.closest('[data-was]'); if (n) setWas(+n.dataset.was); });
+document.addEventListener('click', e => { const n = e.target.closest('[data-was]'); if (n) setWas(+n.dataset.was); });
 addEventListener('hashchange', draw);
 app.addEventListener('input', e => { if (e.target.id === 'q') search(e.target.value); });
 
