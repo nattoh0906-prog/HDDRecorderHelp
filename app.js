@@ -85,6 +85,7 @@ let want = 0;
 const setWant = n => { want = n; try { sessionStorage.setItem('want', n); } catch { /* 保存できない環境でも使える */ } };
 try { want = +sessionStorage.getItem('want') || 0; } catch { /* 同上 */ }
 // いまつながっていて、これから切るHDDの番号。画面を見て選んでもらう
+let at = 0; // 切り替えの途中なら、その番号
 let was = 0;
 const setWas = n => { was = n; try { sessionStorage.setItem('was', n); } catch { /* 同上 */ } };
 try { was = +sessionStorage.getItem('was') || 0; } catch { /* 同上 */ }
@@ -133,7 +134,7 @@ function home() {
 
 function step(key, n) {
   const g = GUIDES[key], total = g.steps.length;
-  if (key === 'hddsw' && n === 1) setWas(0);
+  if (key === 'hddsw') { if (n === 1) setWas(0); at = n > 1 && !g.steps[n - 1].end ? n : 0; }
   let s = g.steps[n - 1];
   if (s.all && !want) s = { ...s, ...s.all };
   const title = s.hub === 'on' && want ? `${want}番のスイッチを、1つだけ入れる` : s.hub === 'off' && was ? `この画面が出たら、${was}番のスイッチを切る` : s.t;
@@ -152,11 +153,12 @@ const play = () => `<h1>番組を見ている途中の操作</h1><p class="d">�
   <div class="rows"><a class="row" href="#scene-1">好きな場面へ移動する</a>${PLAY.filter(p => !p.hide).map(p => `<a class="row" href="#${p.id}">${p.t}</a>`).join('')}<a class="row" href="#chap-1">チャプターの一覧から見る</a></div>`;
 const playOne = p => back('play', 'ほかの操作') + `<h1>${p.t}</h1><p class="d">${p.d}</p>${remote(p.b)}`;
 
-const help = () => `<h1>どうしましたか？</h1>
+const goon = () => at ? `<a class="btn go" href="#hddsw-${at}">切り替えの続きに戻る ▶︎</a>` : '';
+const help = () => `<h1>どうしましたか？</h1>${goon()}
   <div class="rows">${TROUBLE.map(t => `<a class="row" href="#${t.id}">${t.t}</a>`).join('')}</div>`;
 const helpOne = t => back('help', 'ほかの困りごと') + `<h1>${t.t}</h1>${t.top ? `<p class="warn">${t.top}</p>` : ''}${t.toplink ? `<a class="row" href="#${t.toplink[0]}">${t.toplink[1]}</a>` : ''}<p class="d">${t.d || '上から順に試してください。'}</p>
   <ol class="fix">${t.s.map(x => `<li><span>${x}</span></li>`).join('')}</ol>${t.warn ? `<p class="warn">${t.warn}</p>` : ''}
-  ${t.b ? remote(t.b) : ''}${t.link ? `<a class="row" href="#${t.link[0]}">${t.link[1]}</a>` : ''}`;
+  ${t.b ? remote(t.b) : ''}${t.link ? `<a class="row" href="#${t.link[0]}">${t.link[1]}</a>` : ''}${goon()}`;
 
 // 3台のHDDの絵。n を渡すとその1台を目立たせ、渡さなければ押して選べる
 const disks = n => `<div class="disks">${[1, 2, 3].map(i => {
@@ -234,7 +236,7 @@ function view(h) {
   if (h === 'help') return help();
   const u = h.match(/^usb-([123])$/);
   if (u) { setWant(+u[1]); return usb(want); }
-  if (!/^(rec|hddsw|look|kid)-/.test(h) && h !== 'recover' && h !== 'movies' && h !== 'already' && !h.startsWith('quit-')) setWant(0);
+  if (!/^(rec|hddsw|look|kid)-/.test(h) && h !== 'recover' && h !== 'movies' && h !== 'already' && !h.startsWith('quit-') && !(at && (h === 'help' || TROUBLE.some(t => t.id === h)))) { setWant(0); at = 0; }
   const x = h.match(/^quit-(\d+)$/);
   if (x && GUIDES.hddsw.steps[x[1] - 1]) return quit(+x[1]);
   if (h === 'movies') return movies();
@@ -263,16 +265,21 @@ function phrase(el) {
   }
   el.classList.add('phrase');
 }
-const title = document.querySelector('header a');
+const tabbar = document.getElementById('tabs');
+const MENU = [
+  ['top', '最初', 'M12 3 2 12h3v9h5v-6h4v6h5v-9h3z'],
+  ['find', '見る', 'M3 4h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM10 7v8l6-4zM8 20h8v2H8z'],
+  ['play', '操作', 'M2 5l8 7-8 7zM12 5h3.5v14H12zM18 5h3.5v14H18z'],
+  ['help', '困った', 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM10.8 6h2.6v8h-2.6zM10.8 15.6h2.6v2.6h-2.6z'],
+];
 let first = true;
 function draw() {
   const h = location.hash.slice(1);
   app.innerHTML = view(h);
-  // 左上のボタン。最初の画面では題名、ほかの画面では「最初の画面へ」
-  const isHome = !!app.querySelector('.cards'), m = h.match(/^hddsw-(\d+)$/), mid = m && +m[1] > 1 && +m[1] < GUIDES.hddsw.steps.length;
-  title.className = isHome ? '' : 'home';
-  title.href = mid ? `#quit-${m[1]}` : '#top';
-  title.innerHTML = isHome ? '録画の見かた' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 12h3v9h5v-6h4v6h5v-9h3z"/></svg>最初の画面へ';
+  // 下のタブ。HDDの切り替え中は、いきなり離れず案内をはさむ
+  const step = h.match(/^hddsw-(\d+)$/), busy = step && +step[1] > 1 && +step[1] < GUIDES.hddsw.steps.length;
+  const now = app.querySelector('.cards') ? 'top' : h === 'play' || /^(scene|chap)-/.test(h) || PLAY.some(p => p.id === h) ? 'play' : h === 'help' || TROUBLE.some(t => t.id === h) ? 'help' : 'find';
+  tabbar.innerHTML = MENU.map(([k, t, d]) => `<a href="#${busy && k !== 'help' ? `quit-${step[1]}` : k}"${k === now ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${d}"/></svg>${t}</a>`).join('');
   app.querySelectorAll('h1,h2,.tiles b,.disks b,.flow b,.card b,.card small,.d,.skip,.warn:not(:has(ul)),.warn li span,.fix li span').forEach(phrase);
   document.body.classList.toggle('stepping', /^(rec|week|scene|chap|hddsw|look)-/.test(h));
   scrollTo(0, 0);
