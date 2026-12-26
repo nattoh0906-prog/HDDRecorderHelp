@@ -7,7 +7,6 @@ const list = (tab, pick) => `<div class="s-top">録画一覧</div><div class="s-
   `<span class="${i === tab ? 'sel' : ''}">${x}</span>`).join('')}</div>` +
   rows.map((r, i) => `<p class="${i === pick ? 'cur' : ''}">${r}</p>`).join('');
 const TV = {
-  on: () => `<div class="s-mid">レコーダーの画面</div>`,
   list: () => list(2, 0),
   pick: () => list(want ? 0 : 2, 1),
   pickkid: () => list(3, 1),
@@ -129,7 +128,7 @@ function home() {
 function step(key, n) {
   const g = GUIDES[key], total = g.steps.length;
   if (key === 'hddsw' && n === 1) setWas(0);
-  at = /^(hddsw|look|after)$/.test(key) && (n > 1 || key === 'after') && !g.steps[n - 1].end ? `${key}-${n}` : '';
+  at = /^(hddsw|look|after)$/.test(key) && (n > 1 || key !== 'hddsw') && !g.steps[n - 1].end ? `${key}-${n}` : '';
   let s = g.steps[n - 1];
   const title = s.hub === 'on' && want ? `${want}番のスイッチを、1つだけ入れる` : s.hub === 'off' && was ? `この画面が出たら、${was}番のスイッチを切る` : s.t;
   // 切り替えの最後は「番組を見る」へ。ドラマをさがしている途中なら、そのHDDの中をさがす画面へ
@@ -139,10 +138,10 @@ function step(key, n) {
     <div class="dots" role="img" aria-label="全部で${total}つのうち${n}つめ">${g.steps.map((_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}<span>${n}／${total}</span></div>
     <h1>${title}</h1>${was && (s.tv === 'eject' || s.hub === 'off') ? `<p class="was">切るのは <b>${was}</b> 番</p>` : ''}${s.d ? `<p class="d">${s.d}</p>` : ''}${s.skip ? `<p class="skip">${s.skip}</p>` : ''}${s.warn ? `<p class="warn small">${s.warn}</p>` : ''}</div>
     <div class="pics">${s.end ? tv(s.tv) + (s.b ? remote(s.b) : '') : (s.hub && s.tv ? tv(s.tv) : '') + (s.hub ? hub(s.hub) : '') + (s.b?.length ? remote(s.b, s.cap) : '') + (s.tv && !s.hub ? tv(s.tv) : '')}</div>
-    ${want === 3 && !seekDrama && (key === 'after' && s.end || key === 'rec' && n === 4) ? '<a class="row" href="#movies">映画のさがし方</a>' : ''}
+    ${want === 3 && !seekDrama && (key === 'after' && s.end || key === 'rec' && n === 2) ? '<a class="row" href="#movies">映画のさがし方</a>' : ''}
     ${s.end ? (g.note ? `<p class="warn">${g.note}</p>` : '') + `<div class="after">${g.after.map(([h, t]) => `<a class="row" href="#${h}">${t}</a>`).join('')}</div>` : ''}</div>
     <div class="nav${s.ask ? ' ask' : ''}">${n > 1 ? `<a class="btn sub" href="#${key}-${n - 1}">◀︎ 前へ</a>` : `<a class="btn sub" href="#${key === 'look' && seekDrama ? 'drama' : key === 'look' && want ? `usb-${want}` : g.from || 'top'}">◀︎ 前へ</a>`}
-    ${s.ask ? [1, 2, 3].map(i => `<a class="btn" data-was="${i}" href="#${s.ask === 'look' ? seekDrama ? `drama-${i}` : (i === want || !want ? 'rec-4' : 'hddsw-1') : i === want ? 'already' : `${key}-${n + 1}`}" aria-label="${i}番">${i}</a>`).join('')
+    ${s.ask ? [1, 2, 3].map(i => `<a class="btn" data-was="${i}" href="#${s.ask === 'look' ? seekDrama ? `drama-${i}` : (i === want || !want ? 'rec-2' : 'hddsw-1') : i === want ? 'already' : `${key}-${n + 1}`}" aria-label="${i}番">${i}</a>`).join('')
       : s.end ? '<a class="btn" href="#top">おわる</a>' : `<a class="btn${last || found ? ' lit' : ''}" href="#${href}">${label} ▶︎</a>`}</div>`;
 }
 
@@ -164,7 +163,7 @@ const help = () => `<h1>どうしましたか？</h1>${goon()}
   <div class="rows">${TROUBLE.map(t => `<a class="row" href="#${t.id}">${t.t}</a>`).join('')}</div>`;
 const helpOne = t => back('help', 'ほかの困りごと') + `<h1>${t.t}</h1>${t.top ? `<p class="warn">${t.top}</p>` : ''}${t.toplink ? `<a class="row" href="#${t.toplink[0]}">${t.toplink[1]}</a>` : ''}<p class="d">${t.d || '上から順に試してください。'}</p>
   <ol class="fix">${t.s.map(x => `<li><span>${x}</span></li>`).join('')}</ol>${t.warn ? `<p class="warn">${t.warn}</p>` : ''}
-  ${t.b ? remote(t.b) : ''}${t.link ? `<a class="row" href="#${t.link[0]}">${t.link[1]}</a>` : ''}${goon()}`;
+  ${t.b ? remote(t.b) : ''}${t.tv ? tv(t.tv) : ''}${t.link ? `<a class="row" href="#${t.link[0]}">${t.link[1]}</a>` : ''}${goon()}`;
 
 // 3台のHDDの絵。n を渡すとその1台を目立たせ、渡さなければ押して選べる
 const disks = n => `<div class="disks">${[1, 2, 3].map(i => {
@@ -193,21 +192,18 @@ let seekDrama = false;
 const drama = () => back('find', '選び直す') + `<h1>ドラマは、2番か3番にあります</h1>${disks([2, 3])}
   ${byName}
   <h2>名前でわからないとき</h2>
-  <p class="d">今つながっているほうから、さがします。</p>
-  <a class="btn go sub" href="#look-1">テレビをつける所から ▶︎</a>
-  <a class="btn go sub" href="#look-3">レコーダーの画面が出ている ▶︎</a>`;
+  <a class="btn go sub" href="#look-1">今つながっているHDDからさがす ▶︎</a>`;
 const dramaIn = n => n === 1
   ? `<h1>今は、1番のバラエティです</h1>${disks(1)}<p class="d">ドラマのHDDに切り替えます。まず3番、なければ2番を見ます。</p>
   <a class="btn go" href="#go-3">3番に切り替える ▶︎</a>`
   : `<h1>今は${n}番です。この中からさがします</h1>${disks(n)}${remote(['skipb', 'skipf', 'up', 'down'], '「スキップ」でページ、上下で番組')}
-  <a class="btn go" href="#rec-4">見つけた。番組を見る ▶︎</a>
+  <a class="btn go" href="#rec-2">見つけた。番組を見る ▶︎</a>
   <a class="btn go sub" href="#go-${5 - n}">なかった。${5 - n}番に切り替える ▶︎</a>`;
 
 const usb = n => {
   const p = PLACES[n];
   return back('find', '選び直す') + `<h1>${p.t}</h1>${disks(n)}
-  <a class="btn go" href="#look-1">テレビをつける所から ▶︎</a>
-  <a class="btn go sub" href="#look-3">レコーダーの画面が出ている ▶︎</a>
+  <a class="btn go" href="#look-1">見る手順へ ▶︎</a>
   ${p.more ? `<a class="row" href="#${p.more[0]}">${p.more[1]}</a>` : ''}
   ${p.movies ? `<a class="row" href="#movies">映画のさがし方</a>` : ''}`;
 };
@@ -217,7 +213,7 @@ const movies = () => back('usb-3', '3番のHDD') + `<h1>映画のさがし方</h
   ${tv('movies')}
   <h2>見つからないときはページを動かす</h2>
   ${remote(['skipb', 'skipf'])}
-  <a class="btn go" href="#rec-4">番組を選ぶ ▶︎</a>`;
+  <a class="btn go" href="#rec-2">番組を選ぶ ▶︎</a>`;
 
 // HDDの切り替えを途中でやめるとき。どこまで進んだかで、やめ方が変わる
 const quit = n => {
