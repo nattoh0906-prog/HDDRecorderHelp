@@ -163,12 +163,17 @@ const helpOne = t => back('help', 'ほかの困りごと') + `<h1>${t.t}</h1>${t
 // 3台のHDDの絵。n を渡すとその1台を目立たせ、渡さなければ押して選べる
 const disks = n => `<div class="disks">${[1, 2, 3].map(i => {
   const p = PLACES[i], inner = `<i>${i}</i><em aria-hidden="true">${p.icon}</em><b>${p.name}</b>`;
-  return n ? `<div class="${i === n ? 'on' : 'off'}">${inner}</div>` : `<a href="#usb-${i}">${inner}</a>`;
+  return n ? `<div class="${[n].flat().includes(i) ? 'on' : 'off'}">${inner}</div>` : `<a href="#usb-${i}">${inner}</a>`;
 }).join('')}</div>`;
 
 const find = () => `<h1>何を見ますか？</h1>
-  <div class="tiles">${[['usb-3', '🎬', '映画', '3番'], ['usb-2', '🎭', 'ドラマ', '2番'], ['usb-1', '😆', 'バラエティ', '1番'], ['rec-1', '🆕', '録画したばかり', 'レコーダーの中'], ['kid-1', '👦', '子どもの番組', 'レコーダーの中'], ['week-1', '📅', '最近2週間の民放', '日テレ・朝日・TBS・フジ']]
+  <div class="tiles">${[['usb-3', '🎬', '映画', '3番'], ['drama', '🎭', 'ドラマ', '2番と3番'], ['usb-1', '😆', 'バラエティ', '1番'], ['rec-1', '🆕', '録画したばかり', 'レコーダーの中'], ['kid-1', '👦', '子どもの番組', 'レコーダーの中'], ['week-1', '📅', '最近2週間の民放', '日テレ・朝日・TBS・フジ']]
     .map(([h, e, t, d]) => `<a href="#${h}"><em aria-hidden="true">${e}</em><b>${t}</b><small>${d}</small></a>`).join('')}</div>`;
+
+const drama = () => back('find', '選び直す') + `<h1>ドラマは、2番と3番にあります</h1>${disks([2, 3])}
+  <a class="btn go" href="#usb-3">最近のドラマ（3番） ▶︎</a>
+  <a class="btn go" href="#usb-2">前のドラマ（2番） ▶︎</a>
+  <a class="row" href="#rec-1">録画したばかりのドラマ（レコーダーの中）</a>`;
 
 const usb = n => {
   const p = PLACES[n];
@@ -215,6 +220,7 @@ const INDEX = [
   ...Object.entries(PLACES).map(([n, p]) => ['usb-' + n, p.t, p.words]),
   ...PLAY.map(p => [p.id, p.t, p.words + p.d]),
   ...TROUBLE.map(t => [t.id, t.t, t.words + t.s.join('')]),
+  ['drama', 'ドラマは、2番と3番にあります', 'ドラマ 連続'],
   ['movies', '映画のさがし方', '映画 シリーズ フォルダ まとめ 3番'],
   ['hdd', '外付けHDDのしくみ', '外付け USB ハードディスク つなぎ替え'],
 ];
@@ -241,6 +247,7 @@ function view(h) {
   if (x && GUIDES.hddsw.steps[x[1] - 1]) return quit(+x[1]);
   if (h === 'movies') return movies();
   if (h === 'already' && want) return already();
+  if (h === 'drama') return drama();
   if (h === 'find') return find();
   if (h === 'hdd') return hdd();
   const p = PLAY.find(x => x.id === h), t = TROUBLE.find(x => x.id === h);
