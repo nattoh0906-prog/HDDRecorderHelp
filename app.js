@@ -40,7 +40,16 @@ const tabs = (names, from, to, note) => {
     }).join('')}</svg><figcaption>${note}</figcaption></figure>`;
 };
 const LEFT = ['家じゅう', 'USB-HDD', 'おまかせ', 'すべて'];
+// ホーム画面で「新着番組」から「初期設定／リモコン設定」まで動く道すじ
+const homemap = () => `<figure class="tv"><svg class="tabs" viewBox="0 0 380 214" role="img" aria-label="「新着番組」から上へ1回、左へ2回動くと「初期設定／リモコン設定」">
+  <rect width="380" height="214" rx="8" fill="#d3d8e4"/>${[['初期設定／', 'リモコン設定'], ['番組', 'ニュース'], ['スマホで', '楽しむ'], ['チャンネル', '録画設定'], ['音楽を', '聴く'], ['新着番組']].map((t, i) => {
+    const x = 8 + i % 3 * 124, y = i < 3 ? 14 : 118, goal = i === 0, from = i === 5;
+    return `<rect x="${x}" y="${y}" width="116" height="82" rx="6" fill="${goal ? '#ffd21f' : '#fff'}" ${goal || from ? 'stroke="#10222c" stroke-width="3"' : ''} ${from ? 'stroke-dasharray="7 5"' : ''}/>${t.map((l, j) => `<text x="${x + 58}" y="${y + (t.length > 1 ? 17 + j * 18 : 60)}" font-size="${goal ? 15 : 14}">${l}</text>`).join('')}`;
+  }).join('')}<path class="a" d="M314 146V84M298 72H206M174 72H82"/><path d="M304 88l10-16 10 16zM208 62l-16 10 16 10zM84 62L68 72l16 10z" fill="#b3261e"/>
+  <text x="341" y="107" fill="#b3261e">① 上</text><text x="252" y="107" fill="#b3261e">② 左</text><text x="128" y="107" fill="#b3261e">③ 左</text></svg>
+  <figcaption>点線の「新着番組」から、黄色い所へ動きます。</figcaption></figure>`;
 const TABS = {
+  homemap,
   taball: () => tabs(LEFT, 3, 3, '「すべて」＝レコーダーの中'),
   tabusb: () => tabs(LEFT, 3, 1, '黄色い所まで動けば大丈夫です。') + tv('usb1'),
   tabkid: () => tabs(['すべて', '最新録画', 'ドラマ', '映画', '名前'], 0, 4, '名前のタブに、録画が入っています。'),
@@ -49,6 +58,7 @@ const PHOTOS = {
   usb1: ['録画一覧の画面。上に並んだ中から「USB-HDD」が選ばれている', 1400, 788, '実際のテレビ画面です。番組名はぼかしています。'],
   ...Object.fromEntries([1, 2, 3].map(n => [`usb${n}no`, [`録画一覧の画面の上の部分。「USB-HDD：登録番号 ${n}」と出ている`, 760, 150, `画面の上の部分です。${n}番のHDDのとき`]])),
   movies: ['録画一覧に「映画」という名前のまとめが出ている', 760, 300, '「映画」の場所は、毎回変わります。'],
+  home2: ['「ホーム」を押した直後の画面。「新着番組」が黄色い枠で囲まれている', 1200, 675],
   home: ['ホーム画面。「初期設定／リモコン設定」が黄色い枠で囲まれている', 1200, 675],
   set1: ['初期設定／リモコン設定の画面。「HDD／ディスク／USB-HDD設定」が選ばれている', 1000, 810],
   set2: ['HDD／ディスク／USB-HDD設定の画面。「USB-HDD設定」が選ばれている', 1000, 740],
@@ -185,7 +195,7 @@ const quit = n => {
     : `<p class="d">番組の画面に戻るまで、「戻る」を何回か押します。</p>${remote(['back'])}`}
     ${top('')}${resume('sub')}`;
 };
-const already = () => back('hddsw-7', '番号を選び直す') + `<h1>もう${want}番がつながっています</h1>${disks(want || 1)}
+const already = () => back('hddsw-8', '番号を選び直す') + `<h1>もう${want}番がつながっています</h1>${disks(want || 1)}
   <p class="d">切り替えなくて大丈夫です。「キャンセル」を選んで「決定」を押します。</p>${remote(['right', 'ok'])}
   <a class="btn go" href="#rec-3">番組を選ぶ ▶︎</a>`;
 
