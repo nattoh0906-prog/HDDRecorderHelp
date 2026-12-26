@@ -11,8 +11,6 @@ const TV = {
   list: () => list(2, 0),
   pick: () => list(want ? 0 : 2, 1),
   pickkid: () => list(3, 1),
-  menu: () => `<div class="s-in"><p>先頭から再生</p><p>番組消去</p><p>番組編集</p><p class="cur">チャプター一覧へ</p></div>`,
-  chaps: () => `<div class="s-top">チャプター一覧</div><div class="s-ch">${[1, 2, 3, 4, 5, 6].map(n => `<span class="${n === 3 ? 'cur' : ''}">場面${n}</span>`).join('')}</div>`,
   play: () => `<div class="s-play"><svg viewBox="0 0 320 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#f4a259" d="M0 0h320v130H0z"/><circle cx="235" cy="62" r="26" fill="#ffe3a3"/><path fill="#8a4f7d" d="M0 92l70-46 60 40 50-28 80 40 60-22v54H0z"/><path fill="#3a2a4d" d="M0 112l90-22 90 20 140-16v36H0z"/></svg><div class="s-bar"><span>▶︎ 再生</span><i></i><span>0:12</span></div></div>`,
 };
 // 実際の画面の写真（screens/）。[説明, 幅, 高さ]
@@ -158,7 +156,7 @@ const KEYS = [
 const play = () => `<h1>見ている途中の操作</h1>
   <div class="keys">${KEYS.map(([h, k, g, t]) => `<a href="#${h}"><i>${g ? `<svg viewBox="0 0 26 20" aria-hidden="true"><path d="${g}"/></svg>` : ''}${k}</i><b>${t}</b></a>`).join('')}</div>
   <h2>そのほか</h2>
-  <div class="rows">${PLAY.filter(p => !p.hide && !KEYS.some(([h]) => h === p.id)).map(p => `<a class="row" href="#${p.id}">${p.t}</a>`).join('')}<a class="row" href="#chap-1">チャプターの一覧から見る</a></div>`;
+  <div class="rows">${PLAY.filter(p => !p.hide && !KEYS.some(([h]) => h === p.id)).map(p => `<a class="row" href="#${p.id}">${p.t}</a>`).join('')}</div>`;
 const playOne = p => back('play', 'ほかの操作') + `<h1>${p.t}</h1><p class="d">${p.d}</p>${remote(p.b)}`;
 
 const goon = () => at ? `<a class="btn go" href="#${at}">${at.startsWith('hddsw') ? '切り替え' : '手順'}の続きに戻る ▶︎</a>` : '';
@@ -269,7 +267,7 @@ function search(q) {
 
 // ---------- 切り替え ----------
 function view(h) {
-  const m = h.match(/^(rec|week|scene|chap|hddsw|look|kid|after)-(\d+)$/);
+  const m = h.match(/^(rec|week|scene|hddsw|look|kid|after)-(\d+)$/);
   if (m && GUIDES[m[1]].steps[m[2] - 1]) return step(m[1], +m[2]);
   if (h === 'play') return play();
   if (h === 'help') return help();
@@ -323,10 +321,10 @@ function draw() {
   app.innerHTML = view(h);
   // 下のタブ。HDDの切り替え中は、いきなり離れず案内をはさむ
   const step = h.match(/^hddsw-(\d+)$/), busy = step && +step[1] > 1;
-  const now = app.querySelector('.cards') ? 'top' : h === 'play' || /^(scene|chap)-/.test(h) || PLAY.some(p => p.id === h) ? 'play' : h === 'help' || TROUBLE.some(t => t.id === h) ? 'help' : 'find';
+  const now = app.querySelector('.cards') ? 'top' : h === 'play' || /^scene-/.test(h) || PLAY.some(p => p.id === h) ? 'play' : h === 'help' || TROUBLE.some(t => t.id === h) ? 'help' : 'find';
   tabbar.innerHTML = MENU.map(([k, t, d]) => `<a href="#${busy && k !== 'help' ? `quit-${step[1]}` : k}"${k === now ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${d}"/></svg>${t}</a>`).join('');
   app.querySelectorAll('h1,h2,.tiles b,.disks b,.flow b,.card b,.card small,.d,.skip,.warn:not(:has(ul)),.warn li span,.fix li span').forEach(phrase);
-  document.body.classList.toggle('stepping', /^(rec|week|scene|chap|hddsw|look|after)-/.test(h));
+  document.body.classList.toggle('stepping', /^(rec|week|scene|hddsw|look|after)-/.test(h));
   scrollTo(0, 0);
   if (!first) app.focus({ preventScroll: true });
   first = false;
