@@ -6,15 +6,16 @@ header{background:var(--sea);display:flex;justify-content:space-between;align-it
 header a{color:#fff;font-weight:700;text-decoration:none;min-height:44px;display:flex;align-items:center}
 header button{font:inherit;font-size:.85rem;color:#fff;background:none;border:2px solid #fff;border-radius:10px;min-height:44px;padding:4px 12px}
 main{max-width:960px;margin:auto;padding:18px 16px 40px;outline:0}
-h1{font-size:1.55rem;line-height:1.35;margin:.3em 0 .5em;word-break:auto-phrase;text-wrap:balance}
+h1{font-size:1.55rem;line-height:1.35;margin:.3em 0 .5em;word-break:normal;text-wrap:balance}
 h2{font-size:1.2rem;margin:1.4em 0 .3em}
-p{margin:.4em 0}.d{word-break:auto-phrase}
+p{margin:.4em 0}.d{word-break:normal}
 a:focus-visible,button:focus-visible,input:focus-visible{outline:4px solid #f08a00;outline-offset:3px}
 small{font-size:.83rem}
 .cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}
-.card{display:grid;grid-template-columns:4.2rem 1fr;gap:16px;align-items:center;background:#e3f0f5;color:var(--ink);border-radius:16px;padding:16px;text-decoration:none;min-height:6rem}
+.card{display:flex;gap:16px;align-items:center;background:#e3f0f5;color:var(--ink);border-radius:16px;padding:16px;text-decoration:none;min-height:6rem}
 .card:active,.row:active{background:#cbe2eb}
-.card b{display:block;font-size:1.15rem;line-height:1.4;word-break:auto-phrase}.card small{color:var(--soft);display:block}
+.card b{display:block;font-size:1.15rem;line-height:1.4;word-break:normal}.card small{color:var(--soft);display:block}
+.card svg{flex:none;width:4.2rem;height:3.15rem}.card span{flex:1}
 .card .a{fill:var(--sea)}.card .b{fill:var(--lit)}.card .c{fill:#fff}.card .l{stroke:var(--sea);stroke-width:4;fill:none}
 .help{display:block;margin-top:14px;background:var(--red);color:#fff;border-radius:16px;padding:14px 18px;font-weight:700;font-size:1.2rem;text-decoration:none;text-align:center}
 .help small{display:block;font-weight:400}
@@ -65,3 +66,4 @@ small{font-size:.83rem}
 .btn{display:grid;place-items:center;text-align:center;min-height:60px;border-radius:14px;background:var(--sea);color:#fff;font-weight:700;font-size:1.1rem;text-decoration:none;border:3px solid var(--sea)}.btn.sub{background:#fff;color:var(--sea);font-size:1rem}
 @media(min-width:760px){.pics:has(.rc){grid-template-columns:1fr 1fr;align-items:center}}
 @media(prefers-reduced-motion:reduce){.halo{animation:none}}
+.phrase.phrase{word-break:keep-all;overflow-wrap:anywhere}

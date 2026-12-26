@@ -89,7 +89,7 @@ const playOne = p => back('play', 'ほかの操作') + `<h1>${p.t}</h1><p class=
 const help = () => back('top', '最初の画面') + `<h1>どうしましたか？</h1>
   <div class="rows">${TROUBLE.map(t => `<a class="row" href="#${t.id}">${t.t}</a>`).join('')}</div>`;
 const helpOne = t => back('help', 'ほかの困りごと') + `<h1>${t.t}</h1><p class="d">上から順に試してください。</p>
-  <ol class="fix">${t.s.map(x => `<li>${x}</li>`).join('')}</ol>${t.warn ? `<p class="warn">${t.warn}</p>` : ''}
+  <ol class="fix">${t.s.map(x => `<li><span>${x}</span></li>`).join('')}</ol>${t.warn ? `<p class="warn">${t.warn}</p>` : ''}
   ${t.b ? remote(t.b) : ''}${t.link ? `<a class="row" href="#${t.link[0]}">${t.link[1]}</a>` : ''}`;
 
 const hdd = () => back('top', '最初の画面') + `<h1>外付けHDDは、1台ずつしかつなげません</h1>
@@ -128,10 +128,30 @@ function view(h) {
   const p = PLAY.find(x => x.id === h), t = TROUBLE.find(x => x.id === h);
   return p ? playOne(p) : t ? helpOne(t) : home();
 }
+// 言葉の途中で改行しない（iPhone の Safari には自動の機能がないため、区切りを入れる）
+const words = window.Intl?.Segmenter && new Intl.Segmenter('ja', { granularity: 'word' });
+function phrase(el) {
+  if (!words) return;
+  const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), texts = [];
+  while (walk.nextNode()) texts.push(walk.currentNode);
+  for (const node of texts) {
+    const out = document.createDocumentFragment();
+    let prev = '';
+    for (const { segment: w } of words.segment(node.data)) {
+      const stick = /^[ぁ-んー、。」）？・／]+$/.test(w) && !/[、。」）]$/.test(prev) || /^[、。」）？・／]/.test(w) || /[「（]$/.test(prev) || (/^[0-9０-９A-Z-]+$/i.test(prev));
+      if (prev && !stick) out.append(document.createElement('wbr'));
+      out.append(w);
+      prev = w;
+    }
+    node.replaceWith(out);
+  }
+  el.classList.add('phrase');
+}
 let first = true;
 function draw() {
   const h = location.hash.slice(1);
   app.innerHTML = view(h);
+  app.querySelectorAll('h1,.card b,.card small,.d,.skip,.warn,.fix li span').forEach(phrase);
   document.body.classList.toggle('stepping', /^(rec|week|chap|hddsw)-/.test(h));
   scrollTo(0, 0);
   if (!first) app.focus({ preventScroll: true });
