@@ -31,7 +31,11 @@ const TV = {
 const tv = k => `<figure class="tv"><div class="glass g-${k}" role="img" aria-label="テレビ画面のイメージ">${TV[k]()}</div><figcaption>画面はイメージです。実際と少し違います。</figcaption></figure>`;
 
 // ---------- リモコン（全体の位置 + 拡大） ----------
-const say = b => b.length > 2 && b.includes('up') && b.includes('ok') ? '矢印で選んで「決定」を押す' : '光っているボタンを押す';
+const ARROWS = ['up', 'down', 'left', 'right'];
+const say = b => {
+  const arrow = b.some(x => ARROWS.includes(x)), rest = b.filter(x => !ARROWS.includes(x)).map(x => NAMES[x].replace(/^(左の|右の)?(.+)/, '$1「$2」')).join('');
+  return !arrow ? `${rest}${b.length > 1 ? 'のボタン' : 'を押す'}` : !rest ? '矢印を押す' : b[0] === 'reclist' ? `${rest}と矢印を押す` : `矢印で選んで${rest}を押す`;
+};
 const remote = b => `<div class="rc"><div class="whole">${remoteSvg(b)}<small>場所</small></div><div class="zoom">${remoteSvg(b, true)}<small>${say(b)}</small></div></div>`;
 
 // ---------- USBハブの絵（差込口ごとにスイッチとランプ） ----------

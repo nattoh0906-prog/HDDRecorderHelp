@@ -1,6 +1,6 @@
 // いつも新しい内容を優先し、電波がないときは前回の内容を出す
-const CACHE = 'guide-v2';
-const FILES = ['./', 'index.html', 'style.css', 'remote.js', 'content.js', 'app.js', 'manifest.webmanifest', 'icon.svg', 'icon.png'];
+const CACHE = 'guide-v3';
+const FILES = ['./', 'index.html', 'style.css', 'remote.js', 'content.js', 'app.js', 'manifest.webmanifest', 'icon.svg', 'icon.png', 'remote.jpg'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {

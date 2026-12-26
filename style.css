@@ -33,12 +33,8 @@ small{font-size:.83rem}
 .rc{display:grid;grid-template-columns:19% 1fr;gap:12px;align-items:center;background:#e3f0f5;border-radius:16px;padding:14px;max-width:560px;width:100%;margin-inline:auto}
 .rc small{display:block;text-align:center;font-weight:700;margin-top:4px;line-height:1.4}
 .remote{display:block;width:100%;height:auto}.zoom .remote{border-radius:14px}
-.body{fill:#6d7377}.dial-bg{fill:#2b2b2d}.key .cap{fill:#3a3a3d}.key.dial .cap{fill:#2b2b2d}.key.light .cap{fill:#a9b0b4}.key.white .cap{fill:#fff}.key.light text,.key.white text{fill:#111}.key .cap-t{fill:#fff!important}.key text{fill:#fff;text-anchor:middle;dominant-baseline:central;font-weight:700;white-space:pre}.key .on-arc{dominant-baseline:auto}
-.blue .cap{fill:#2463d1}.red .cap{fill:#c9302a}.green .cap{fill:#1c7f45}.yellow .cap{fill:#d9b200}.yellow text{fill:#10222c}
-.key.lit .cap{fill:var(--lit)}.key.lit text{fill:#10222c}.halo{fill:none;stroke:var(--lit);stroke-width:5;animation:p 1.3s ease-in-out infinite}
-.key.lit.blue .cap{fill:#2463d1}.key.lit.red .cap{fill:#c9302a}.halo.arc{stroke-width:14;stroke-linejoin:round}
-.whole .halo{stroke-width:18}
-@keyframes p{50%{opacity:.25}}
+.remote .dim{fill:#000;opacity:.22}.halo{fill:none;stroke:var(--lit);stroke-width:5;stroke-linejoin:round;animation:p 1.3s ease-in-out infinite}.whole .halo{stroke-width:18}
+@keyframes p{50%{opacity:.6}}
 .tv{margin:0 auto;width:100%;max-width:560px}
 .glass{background:#0d2a4a;color:#fff;border:10px solid #15191c;border-radius:12px;aspect-ratio:16/9;padding:3%;font-size:clamp(13px,3.6vw,17px);line-height:1.35;overflow:hidden;display:flex;flex-direction:column}
 .tv figcaption{text-align:center;color:var(--soft);font-size:.8rem;margin-top:4px}

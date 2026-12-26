@@ -1,63 +1,46 @@
-// リモコンの絵（DMR-2X200 付属リモコンの配置）。位置を直すときは、ここの数字を変えます。
-const REMOTE_SIZE = [300, 1250];
-const DIAL = [149, 921]; // 丸い十字ボタンの中心
-// [名前, 表示, 中心x, 中心y, 幅, 高さ, 色, ボタンの上に書く文字]  幅=高さなら丸
-const BUTTONS = [
-  ['power', '', 54, 81, 48, 48, 'green', '電源'],
-  ['tvmode', '', 117, 81, 46, 20, 'white', 'テレビ操作'], ['disp', '', 181, 81, 46, 20, '', '画面表示'], ['open', '⏏', 245, 81, 46, 22, '', '開/閉'],
-  ['tvpower', 'テレビ電源', 54, 139, 56, 28, 'light'], ['data', 'd', 245, 141, 46, 22, '', 'データ'],
-  ['ch', '∧\n\nチャンネル\n\n∨', 117, 170, 50, 88], ['vol', '＋\n\n音量\n\n－', 181, 170, 46, 88],
-  ['input', '', 54, 200, 46, 30, '', 'テレビ入力切換'], ['mute', '', 245, 200, 46, 30, '', '消音'],
-  ['td', '地上', 54, 259, 44, 26, 'light'], ['bs', 'BS', 117, 259, 44, 26, 'light'], ['cs', 'CS', 181, 259, 44, 26, 'light'], ['nf', 'NETFLIX', 245, 259, 50, 26, 'white'],
-  ...Array.from({ length: 12 }, (_, i) =>
-    ['n' + (i + 1), String(i + 1), 63 + (i % 3) * 86, 308 + Math.floor(i / 3) * 53, 68, 38]),
-  ['rew', '◀◀\n早戻し', 60, 542, 62, 46, 'light'], ['play', '▶ 再生\n1.3倍速', 149, 542, 88, 46, 'light'], ['ff', '▶▶\n早送り', 238, 542, 62, 46, 'light'],
-  ['skipb', '▎◀◀\nスキップ', 60, 603, 60, 38, 'light'], ['pause', '❚❚ 一時停止', 149, 603, 88, 34, 'light'], ['skipf', '▶▶▎\nスキップ', 238, 603, 60, 38, 'light'],
-  ['back10', '10秒戻し', 60, 668, 62, 38, 'light', 'はじめから(長押し)'], ['stop', '■ 停止', 149, 664, 88, 40, 'light'], ['next30', '30秒送り', 238, 668, 62, 38, 'light'],
-  ['chset', 'チャンネル\n録画設定', 60, 733, 68, 40], ['reclist', '録画一覧', 149, 733, 72, 40], ['home', 'ホーム', 238, 733, 68, 40],
-  ['onetouch', '', 46, 796, 38, 38, 'red', 'ワンタッチ予約録画'], ['pmenu', '', 252, 796, 38, 38, '', '再生メニュー'],
-  ['up', '▲', 149, 872, 52, 40, 'dial'], ['left', '◀', 100, 921, 40, 52, 'dial'], ['right', '▶', 198, 921, 40, 52, 'dial'], ['down', '▼', 149, 970, 52, 40, 'dial'],
-  ['ok', '決定', 149, 921, 54, 54],
-  ['sub', 'S', 49, 1030, 40, 40, '', 'サブメニュー'], ['back', '↩', 249, 1030, 40, 40, '', '戻る'],
-  ['blue', '', 54, 1092, 48, 22, 'blue', '青'], ['red', '', 117, 1092, 48, 22, 'red', '赤'], ['green', '', 181, 1092, 48, 22, 'green', '緑'], ['yellow', '', 245, 1092, 48, 22, 'yellow', '黄'],
-  ['net', 'ネット', 54, 1142, 46, 20], ['erase', '消去', 117, 1142, 46, 20], ['voice', '音声', 181, 1142, 46, 20], ['cc', '字幕', 245, 1142, 46, 20],
-  ['resv', '', 54, 1194, 46, 20, '', '予約確認'], ['drive', '', 117, 1194, 46, 20, '', 'HDD/BD'], ['find', '検索', 181, 1194, 46, 20, 'white'], ['mode', 'M', 245, 1194, 46, 20, '', '録画モード'],
-];
-// 丸いボタンを囲む、弓なりのボタン [名前, 表示, 始まりの角度, 終わりの角度]
-const ARCS = [['chlist', 'チャンネル録画一覧', 178, 240], ['new', '新着番組', 244, 296, 'light'], ['guide', '番組表', 300, 362]];
-const NAMES = { rew: '早戻し', play: '再生', ff: '早送り', skipb: 'スキップ（戻る側）', skipf: 'スキップ（進む側）', pause: '一時停止', stop: '停止',
-  up: '上', down: '下', left: '左', right: '右', back: '戻る', sub: 'サブメニュー', ch: 'チャンネル', vol: '音量', chset: 'チャンネル録画設定' };
-const nameOf = id => NAMES[id] || (ARCS.find(a => a[0] === id) || [])[1] || (b => b[7] || b[1])(BUTTONS.find(b => b[0] === id));
+// リモコンの写真（remote.jpg、N2QAYB001182）と、その上で光らせるボタンの位置。
+// 写真を幅300・高さ1430の目盛りで見たときの [中心x, 中心y, 幅, 高さ]
+const REMOTE_SIZE = [300, 1430];
+const BUTTONS = {
+  power: [55, 87, 50, 56], tvpower: [55, 146, 50, 40], input: [54, 199, 50, 28], vol: [181, 166, 50, 92], mute: [245, 202, 50, 28],
+  rew: [59, 542, 62, 60], play: [149, 542, 88, 60], ff: [239, 543, 62, 60],
+  skipb: [59, 611, 62, 42], pause: [149, 611, 88, 42], skipf: [239, 612, 62, 42],
+  back10: [59, 673, 62, 44], stop: [149, 673, 88, 44], next30: [239, 674, 62, 44],
+  reclist: [150, 732, 70, 42], home: [235, 732, 70, 42],
+  up: [149, 876, 48, 36], left: [98, 931, 40, 50], ok: [149, 926, 50, 50], right: [201, 931, 40, 50], down: [149, 978, 48, 36],
+  sub: [49, 1027, 42, 42], back: [248, 1026, 42, 42],
+  blue: [54, 1089, 50, 28], red: [118, 1089, 50, 28], green: [182, 1089, 50, 28], yellow: [245, 1089, 50, 28],
+  chlist: [57, 882, 60, 100],
+};
+const ROUND = ['power', 'ok', 'sub', 'back'];
+const NAMES = {
+  power: '電源', tvpower: 'テレビ電源', input: 'テレビ入力切換', vol: '音量', mute: '消音', rew: '早戻し', play: '再生', ff: '早送り',
+  skipb: '左のスキップ', pause: '一時停止', skipf: '右のスキップ', back10: '10秒戻し', stop: '停止', next30: '30秒送り', reclist: '録画一覧', home: 'ホーム',
+  up: '上', down: '下', left: '左', right: '右', ok: '決定', sub: 'サブメニュー', back: '戻る', blue: '青', red: '赤', green: '緑', yellow: '黄', chlist: 'チャンネル録画一覧',
+};
+// 「チャンネル録画一覧」は弓なりのボタンなので、形を別に描く
+const polar = (r, a) => [149 + r * Math.cos(a * Math.PI / 180), 926 + r * Math.sin(a * Math.PI / 180)].map(n => n.toFixed(1)).join(' ');
+const CHLIST = `M${polar(123, 177)}A123 123 0 0 1 ${polar(123, 235)}L${polar(95, 235)}A95 95 0 0 0 ${polar(95, 177)}Z`;
 
-const polar = (r, a) => [DIAL[0] + r * Math.cos(a * Math.PI / 180), DIAL[1] + r * Math.sin(a * Math.PI / 180)].map(n => n.toFixed(1)).join(' ');
 let svgCount = 0;
 function remoteSvg(on, crop) {
-  const [W, H] = REMOTE_SIZE, uid = 'r' + svgCount++;
-  const boxes = [...BUTTONS.filter(b => on.includes(b[0])).map(([, , x, y, w, h, , cap]) => [x - w / 2, y - h / 2 - (cap ? 18 : 0), x + w / 2, y + h / 2]),
-    ...(on.includes('chlist') ? [[26, 805, 95, 925]] : [])];
+  const [W, H] = REMOTE_SIZE, id = 'r' + svgCount++;
   let box = `0 0 ${W} ${H}`;
-  if (crop && boxes.length) {
-    const e = i => boxes.map(b => b[i]);
-    const x0 = Math.min(...e(0)), y0 = Math.min(...e(1)), x1 = Math.max(...e(2)), y1 = Math.max(...e(3));
-    let w = Math.max(200, x1 - x0 + 36), h = Math.max(w * 1.05, y1 - y0 + 36);
-    w = Math.min(W, w);
+  if (crop) {
+    const e = f => on.map(k => f(...BUTTONS[k]));
+    const x0 = Math.min(...e((x, y, w) => x - w / 2)), x1 = Math.max(...e((x, y, w) => x + w / 2));
+    const y0 = Math.min(...e((x, y, w, h) => y - h / 2)), y1 = Math.max(...e((x, y, w, h) => y + h / 2));
+    const w = Math.min(W, Math.max(210, x1 - x0 + 36)), h = Math.max(w * 1.05, y1 - y0 + 50);
     box = [Math.max(0, Math.min(W - w, (x0 + x1 - w) / 2)), Math.max(0, Math.min(H - h, (y0 + y1 - h) / 2)), w, h].join(' ');
   }
-  const keys = BUTTONS.map(([id, text, x, y, w, h, c, cap]) => {
-    const lines = text ? text.split('\n') : [], lit = on.includes(id), rx = w === h ? w / 2 : 7;
-    const size = /^n\d/.test(id) ? 21 : id === 'reclist' || id === 'home' || id === 'ok' ? 16 : id === 'stop' ? 17 : id === 'pause' ? 13 : c === 'dial' ? 17 : lines[0]?.length > 4 && lines.length === 1 ? 10.5 : 12.5;
-    const t = lines.map((s, i) => `<text x="${x}" y="${y + (i - (lines.length - 1) / 2) * 16}" font-size="${s === 'チャンネル' ? 10 : s === '1.3倍速' ? 11 : size}">${s}</text>`).join('');
-    const label = cap ? `<text class="cap-t" x="${id === 'onetouch' ? 62 : id === 'back10' ? 64 : x}" y="${y - h / 2 - (lit ? 15 : 9)}" font-size="${cap.length > 5 ? 10 : 13}">${cap}</text>` : '';
-    return `<g class="key ${c || ''} ${lit ? 'lit' : ''}">` +
-      (lit ? `<rect class="halo" x="${x - w / 2 - 5}" y="${y - h / 2 - 5}" width="${w + 10}" height="${h + 10}" rx="${rx + 5}"/>` : '') +
-      `<rect class="cap" x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="${rx}"/>${t}${label}</g>`;
-  }).join('');
-  const arcs = ARCS.map(([id, text, a, b, c]) => {
-    const lit = on.includes(id), d = `M${polar(121, a)}A121 121 0 0 1 ${polar(121, b)}L${polar(95, b)}A95 95 0 0 0 ${polar(95, a)}Z`;
-    return `<g class="key ${c || ''} ${lit ? 'lit' : ''}">${lit ? `<path class="halo arc" d="${d}"/>` : ''}<path class="cap" d="${d}"/>` +
-      `<path id="${uid}${id}" fill="none" d="M${polar(104, a)}A104 104 0 0 1 ${polar(104, b)}"/>` +
-      `<text class="on-arc" font-size="${id === 'chlist' ? 12 : 15}"><textPath href="#${uid}${id}" startOffset="50%">${text}</textPath></text></g>`;
-  }).join('');
-  return `<svg class="remote" viewBox="${box}" role="img" aria-label="リモコンの絵。押すボタン：${on.map(nameOf).join('、')}">` +
-    `<rect class="body" x="2" y="2" width="${W - 4}" height="${H - 4}" rx="30"/>${arcs}<circle class="dial-bg" cx="${DIAL[0]}" cy="${DIAL[1]}" r="82"/>${keys}</svg>`;
+  const shape = (k, attr) => {
+    if (k === 'chlist') return `<path ${attr} d="${CHLIST}"/>`;
+    const [x, y, w, h] = BUTTONS[k];
+    return `<rect ${attr} x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="${ROUND.includes(k) ? w / 2 : 8}"/>`;
+  };
+  return `<svg class="remote" viewBox="${box}" role="img" aria-label="リモコンの写真。押すボタン：${on.map(k => NAMES[k]).join('、')}">` +
+    `<clipPath id="${id}c"><path d="M9 45Q9 38 16 35Q80 12 149 11Q220 12 283 35Q291 38 291 45L292 1373Q292 1382 284 1386Q220 1418 145 1419Q75 1418 16 1388Q9 1384 9 1375Z"/></clipPath>` +
+    `<mask id="${id}m"><path fill="#fff" d="M0 0h${W}v${H}H0z"/>${on.map(k => shape(k, 'fill="#000"')).join('')}</mask>` +
+    `<g clip-path="url(#${id}c)"><image href="remote.jpg" width="${W}" height="${H}" preserveAspectRatio="none"/><path class="dim" mask="url(#${id}m)" d="M0 0h${W}v${H}H0z"/></g>` +
+    `${on.map(k => shape(k, 'class="halo"')).join('')}</svg>`;
 }
