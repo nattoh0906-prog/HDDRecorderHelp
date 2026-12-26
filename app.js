@@ -6,19 +6,12 @@ const rows = ['映画「夏の手紙」', '<em>まとめ</em>ドラマ「港町�
 const list = (tab, pick) => `<div class="s-top">録画一覧</div><div class="s-tabs">${(tab === 3 ? ['すべて', 'ドラマ', '映画', '名前'] : ['USB-HDD', 'おまかせ', 'すべて']).map((x, i) =>
   `<span class="${i === tab ? 'sel' : ''}">${x}</span>`).join('')}</div>` +
   rows.map((r, i) => `<p class="${i === pick ? 'cur' : ''}">${r}</p>`).join('');
-const guide = (day, pick, mark) => `<div class="s-day ${mark ? 'mark' : ''}"><span>青 前の日</span><b>${day}</b><span>赤 次の日</span></div>
-  <div class="s-grid">${['日テレ', 'テレ朝', 'TBS', 'フジ'].map(c => `<i>${c}</i>`).join('')}${
-  ['ニュース', 'クイズ', 'アニメ', '料理', 'ドラマ', '音楽', 'バラエティ', '旅'].map((p, i) =>
-    `<span class="${i === pick ? 'cur' : ''}">${p}</span>`).join('')}</div>`;
 const around = on => `<div class="s-around"><span>新着番組・通常録画など</span><i>番組の<br>映像</i><b class="${on ? 'cur' : ''}">シ<br>｜<br>ン<br>一<br>覧</b><span>似たものおすすめ</span></div>`;
 const TV = {
   on: () => `<div class="s-mid">レコーダーの画面</div>`,
   list: () => list(2, 0),
   pick: () => list(want ? 0 : 2, 1),
   pickkid: () => list(3, 1),
-  guide: () => guide('12月20日（日）', -1),
-  day: () => guide('12月19日（土）', -1, true),
-  cell: () => guide('12月19日（土）', 4),
   menu: () => `<div class="s-in"><p>先頭から再生</p><p>番組消去</p><p>番組編集</p><p class="cur">チャプター一覧へ</p></div>`,
   chaps: () => `<div class="s-top">チャプター一覧</div><div class="s-ch">${[1, 2, 3, 4, 5, 6].map(n => `<span class="${n === 3 ? 'cur' : ''}">場面${n}</span>`).join('')}</div>`,
   pmenu: () => around(false),
@@ -58,6 +51,9 @@ const PHOTOS = {
   usb1: ['録画一覧の画面。上に並んだ中から「USB-HDD」が選ばれている', 1400, 788, '実際のテレビ画面です。番組名はぼかしています。'],
   ...Object.fromEntries([1, 2, 3].map(n => [`usb${n}no`, [`録画一覧の画面の上の部分。「USB-HDD：登録番号 ${n}」と出ている`, 760, 150, `画面の上の部分です。${n}番のHDDのとき`]])),
   movies: ['録画一覧に「映画」という名前のまとめが出ている', 760, 300, '「映画」の場所は、毎回変わります。'],
+  ch: ['チャンネル録画一覧の画面。放送局ごとに、時間の順で番組が並んでいる', 1400, 805],
+  chday: ['左の日付と、下の「青 前日」が赤い枠で囲まれている', 800, 392, '左の日付が、前の日に変わります。'],
+  chcell: ['番組表の一部。選んでいる番組がオレンジ色になっている', 750, 312, 'オレンジ色が、今選んでいる番組です。'],
   home2: ['「ホーム」を押した直後の画面。「新着番組」が黄色い枠で囲まれている', 1200, 675],
   home: ['ホーム画面。「初期設定／リモコン設定」が黄色い枠で囲まれている', 1200, 675],
   set1: ['初期設定／リモコン設定の画面。「HDD／ディスク／USB-HDD設定」が選ばれている', 1000, 810],
