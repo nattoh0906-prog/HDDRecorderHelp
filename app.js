@@ -7,9 +7,10 @@ const list = (tab, pick) => `<div class="s-top">録画一覧</div><div class="s-
   `<span class="${i === tab ? 'sel' : ''}">${x}</span>`).join('')}</div>` +
   rows.map((r, i) => `<p class="${i === pick ? 'cur' : ''}">${r}</p>`).join('');
 const guide = (day, pick, mark) => `<div class="s-day ${mark ? 'mark' : ''}"><span>青 前の日</span><b>${day}</b><span>赤 次の日</span></div>
-  <div class="s-grid">${['A局', 'B局', 'C局', 'D局'].map(c => `<i>${c}</i>`).join('')}${
+  <div class="s-grid">${['日テレ', 'テレ朝', 'TBS', 'フジ'].map(c => `<i>${c}</i>`).join('')}${
   ['ニュース', 'クイズ', 'アニメ', '料理', 'ドラマ', '音楽', 'バラエティ', '旅'].map((p, i) =>
     `<span class="${i === pick ? 'cur' : ''}">${p}</span>`).join('')}</div>`;
+const around = on => `<div class="s-around"><span>新着番組・通常録画など</span><i>番組の<br>映像</i><b class="${on ? 'cur' : ''}">シ<br>｜<br>ン<br>一<br>覧</b><span>似たものおすすめ</span></div>`;
 const TV = {
   input: () => `<div class="s-in"><b>入力切換</b><p>テレビ</p><p class="cur">HDMI（レコーダー）</p><p>HDMI</p></div>`,
   on: () => `<div class="s-mid">レコーダーの画面</div>`,
@@ -20,6 +21,9 @@ const TV = {
   cell: () => guide('12月19日（土）', 4),
   menu: () => `<div class="s-in"><p>先頭から再生</p><p>番組消去</p><p>番組編集</p><p class="cur">チャプター一覧へ</p></div>`,
   chaps: () => `<div class="s-top">チャプター一覧</div><div class="s-ch">${[1, 2, 3, 4, 5, 6].map(n => `<span class="${n === 3 ? 'cur' : ''}">場面${n}</span>`).join('')}</div>`,
+  pmenu: () => around(false),
+  toscene: () => around(true),
+  scenes: () => `<div class="s-top">シーン一覧</div><p>19:00　オープニング</p><p>19:04　前半</p><p class="cur">19:32　後半</p><p>19:50　ダイジェスト</p>`,
   play: () => `<div class="s-play"><svg viewBox="0 0 320 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#f4a259" d="M0 0h320v130H0z"/><circle cx="235" cy="62" r="26" fill="#ffe3a3"/><path fill="#8a4f7d" d="M0 92l70-46 60 40 50-28 80 40 60-22v54H0z"/><path fill="#3a2a4d" d="M0 112l90-22 90 20 140-16v36H0z"/></svg><div class="s-bar"><span>▶ 再生</span><i></i><span>0:12</span></div></div>`,
 };
 // 実際の画面の写真（screens/）。[説明, 幅, 高さ]
@@ -108,7 +112,7 @@ function step(key, n) {
 }
 
 const play = () => back('top', '最初の画面') + `<h1>番組を見ている途中の操作</h1><p class="d">したいことを選ぶと、押すボタンが出ます。</p>
-  <div class="rows">${PLAY.map(p => `<a class="row" href="#${p.id}">${p.t}</a>`).join('')}<a class="row" href="#chap-1">チャプターの一覧から見る</a></div>`;
+  <div class="rows"><a class="row" href="#scene-1">好きな場面へ移動する</a>${PLAY.filter(p => !p.hide).map(p => `<a class="row" href="#${p.id}">${p.t}</a>`).join('')}<a class="row" href="#chap-1">チャプターの一覧から見る</a></div>`;
 const playOne = p => back('play', 'ほかの操作') + `<h1>${p.t}</h1><p class="d">${p.d}</p>${remote(p.b)}`;
 
 const help = () => back('top', '最初の画面') + `<h1>どうしましたか？</h1>
@@ -124,7 +128,7 @@ const disks = n => `<div class="disks">${[1, 2, 3].map(i => {
 }).join('')}</div>`;
 
 const find = () => back('top', '最初の画面') + `<h1>何を見ますか？</h1>
-  <div class="tiles">${[['usb-3', '🎬', '映画', '3番'], ['usb-2', '🎭', 'ドラマ', '2番'], ['usb-1', '😆', 'バラエティ', '1番'], ['rec-1', '🆕', '録画したばかり', 'レコーダーの中'], ['week-1', '📅', '最近2週間', 'テレビの自動録画']]
+  <div class="tiles">${[['usb-3', '🎬', '映画', '3番'], ['usb-2', '🎭', 'ドラマ', '2番'], ['usb-1', '😆', 'バラエティ', '1番'], ['rec-1', '🆕', '録画したばかり', 'レコーダーの中'], ['week-1', '📅', '最近2週間の民放', '日テレ・朝日・TBS・フジ']]
     .map(([h, e, t, d]) => `<a href="#${h}"><em aria-hidden="true">${e}</em><b>${t}</b><small>${d}</small></a>`).join('')}</div>`;
 
 const usb = n => {
@@ -176,7 +180,7 @@ function search(q) {
 
 // ---------- 切り替え ----------
 function view(h) {
-  const m = h.match(/^(rec|week|chap|hddsw)-(\d+)$/);
+  const m = h.match(/^(rec|week|scene|chap|hddsw)-(\d+)$/);
   if (m && GUIDES[m[1]].steps[m[2] - 1]) return step(m[1], +m[2]);
   if (h === 'play') return play();
   if (h === 'help') return help();
@@ -213,7 +217,7 @@ function draw() {
   const h = location.hash.slice(1);
   app.innerHTML = view(h);
   app.querySelectorAll('h1,h2,.tiles b,.disks b,.flow b,.card b,.card small,.d,.skip,.warn:not(:has(ul)),.warn li span,.fix li span').forEach(phrase);
-  document.body.classList.toggle('stepping', /^(rec|week|chap|hddsw)-/.test(h));
+  document.body.classList.toggle('stepping', /^(rec|week|scene|chap|hddsw)-/.test(h));
   scrollTo(0, 0);
   if (!first) app.focus({ preventScroll: true });
   first = false;
