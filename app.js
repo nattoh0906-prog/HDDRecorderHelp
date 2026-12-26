@@ -170,10 +170,11 @@ const find = () => `<h1>何を見ますか？</h1>
   <div class="tiles">${[['usb-3', '🎬', '映画', '3番'], ['drama', '🎭', 'ドラマ', '2番と3番'], ['usb-1', '😆', 'バラエティ', '1番'], ['rec-1', '🆕', '録画したばかり', 'レコーダーの中'], ['kid-1', '👦', '子どもの番組', 'レコーダーの中'], ['week-1', '📅', '最近2週間の民放', '日テレ・朝日・TBS・フジ']]
     .map(([h, e, t, d]) => `<a href="#${h}"><em aria-hidden="true">${e}</em><b>${t}</b><small>${d}</small></a>`).join('')}</div>`;
 
-const drama = () => back('find', '選び直す') + `<h1>ドラマは、2番と3番にあります</h1>${disks([2, 3])}
-  <a class="btn go" href="#usb-3">最近のドラマ（3番） ▶︎</a>
-  <a class="btn go" href="#usb-2">前のドラマ（2番） ▶︎</a>
-  <a class="row" href="#rec-1">録画したばかりのドラマ（レコーダーの中）</a>`;
+const drama = () => back('find', '選び直す') + `<h1>ドラマは、いつ録画したかで分かれています</h1>${disks([2, 3])}
+  <p class="d">昔のドラマでも、最近録画したものは3番です。</p>
+  <a class="btn go" href="#usb-3">最近録画した（3番） ▶︎</a>
+  <a class="btn go" href="#usb-2">前に録画した（2番） ▶︎</a>
+  <a class="row" href="#rec-1">録画したばかり（レコーダーの中）</a>`;
 
 const usb = n => {
   const p = PLACES[n];
