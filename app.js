@@ -49,9 +49,6 @@ const homemap = () => `<figure class="tv"><svg class="tabs" viewBox="0 0 380 214
   <figcaption>点線の「新着番組」から、黄色い所へ動きます。</figcaption></figure>`;
 const TABS = {
   homemap,
-  tabwait: () => `<figure class="tv"><svg class="tabs" viewBox="0 0 380 236" role="img" aria-label="「USB-HDD」がまだ出ていなければ待つ。出たら次へ">
-    <rect width="380" height="236" rx="8" fill="#d3d8e4"/>${[[0, '⏳ まだ出ていない → 待つ'], [118, '⭕ 出た → 次へ']].map(([y, t], ok) => `<text x="12" y="${y + 27}" class="l">${t}</text>` + LEFT.map((n, i) =>
-      `<rect x="${6 + i * 93}" y="${y + 42}" width="89" height="50" rx="6" ${i === 1 ? ok ? 'fill="#ffd21f" stroke="#10222c" stroke-width="3"' : 'fill="none" stroke="#b3261e" stroke-width="3" stroke-dasharray="7 5"' : 'fill="#fff"'}/>${i === 1 && !ok ? '' : `<text x="${50.5 + i * 93}" y="${y + 68}" font-size="16">${n}</text>`}`).join('')).join('')}</svg></figure>`,
   taball: () => tabs(LEFT, 3, 3, '「すべて」＝レコーダーの中'),
   tabusb: () => tabs(LEFT, 3, 1, '黄色い所まで動けば大丈夫です。') + tv('usb1'),
   tabkid: () => tabs(['すべて', '最新録画', 'ドラマ', '映画', '名前'], 0, 4, '名前のタブに、録画が入っています。'),
@@ -145,14 +142,13 @@ function step(key, n) {
   return `<div class="stepview"><div class="head"><p class="where">${g.title}</p>
     <div class="dots" role="img" aria-label="全部で${total}つのうち${n}つめ">${g.steps.map((_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}<span>${n}／${total}</span></div>
     <h1>${title}</h1>${was && (s.tv === 'eject' || s.hub === 'off') ? `<p class="was">切るのは <b>${was}</b> 番</p>` : ''}${s.d ? `<p class="d">${s.d}</p>` : ''}${s.skip ? `<p class="skip">${s.skip}</p>` : ''}${s.warn ? `<p class="warn small">${s.warn}</p>` : ''}</div>
-    <div class="pics">${s.end ? tv(s.tv) + (s.b ? remote(s.b) : '') : (s.tv && (s.hub || s.next) ? tv(s.tv) : '') + (s.hub ? hub(s.hub) : '') + (s.b?.length ? remote(s.b, s.cap) : '') + (s.tv && !s.hub && !s.next ? tv(s.tv) : '')}</div>
-    ${s.next ? '<a class="row" href="#hddno">待っても出てこない</a>' : ''}
+    <div class="pics">${s.end ? tv(s.tv) + (s.b ? remote(s.b) : '') : (s.hub && s.tv ? tv(s.tv) : '') + (s.hub ? hub(s.hub) : '') + (s.b?.length ? remote(s.b, s.cap) : '') + (s.tv && !s.hub ? tv(s.tv) : '')}</div>
     ${seekDrama && key === 'hddsw' && s.end ? `<a class="btn go" href="#drama-${want}">ドラマをさがす ▶︎</a>` : ''}
     ${want === 3 && !seekDrama && (key === 'hddsw' && s.end || key === 'rec' && n === 5) ? '<a class="row" href="#movies">映画のさがし方</a>' : ''}
     ${s.end ? (g.note ? `<p class="warn">${g.note}</p>` : '') + `<div class="after">${g.after.map(([h, t]) => `<a class="row" href="#${h}">${t}</a>`).join('')}</div>` : ''}</div>
     <div class="nav${s.ask ? ' ask' : ''}">${n > 1 ? `<a class="btn sub" href="#${key}-${n - 1}">◀︎ 前へ</a>` : `<a class="btn sub" href="#${key === 'look' && seekDrama ? 'drama' : key === 'look' && want ? `usb-${want}` : g.from || 'top'}">◀︎ 前へ</a>`}
     ${s.ask ? [1, 2, 3].map(i => `<a class="btn" data-was="${i}" href="#${s.ask === 'look' ? seekDrama ? `drama-${i}` : (i === want || !want ? 'rec-5' : 'hddsw-1') : i === want ? 'already' : `${key}-${n + 1}`}" aria-label="${i}番">${i}</a>`).join('')
-      : s.end ? '<a class="btn" href="#top">おわる</a>' : `<a class="btn" href="#${key}-${n + 1}">${s.next || 'できた。次へ ▶︎'}</a>`}</div>`;
+      : s.end ? '<a class="btn" href="#top">おわる</a>' : `<a class="btn" href="#${key}-${n + 1}">できた。次へ ▶︎</a>`}</div>`;
 }
 
 const play = () => `<h1>番組を見ている途中の操作</h1><p class="d">したいことを選ぶと、押すボタンが出ます。</p>
