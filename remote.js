@@ -1,16 +1,16 @@
 // リモコンの写真（remote.jpg、N2QAYB001182）と、その上で光らせるボタンの位置。
-// 写真を幅300・高さ1430の目盛りで見たときの [中心x, 中心y, 幅, 高さ]
-const REMOTE_SIZE = [300, 1430];
+// 写真を幅300・高さ1420の目盛りで見たときの [中心x, 中心y, 幅, 高さ]
+const REMOTE_SIZE = [300, 1420];
 const BUTTONS = {
-  power: [55, 87, 50, 56], tvpower: [55, 146, 50, 40], input: [54, 199, 50, 28], vol: [181, 166, 50, 92], mute: [245, 202, 50, 28],
-  rew: [59, 542, 62, 60], play: [149, 542, 88, 60], ff: [239, 543, 62, 60],
-  skipb: [59, 611, 62, 42], pause: [149, 611, 88, 42], skipf: [239, 612, 62, 42],
-  back10: [59, 673, 62, 44], stop: [149, 673, 88, 44], next30: [239, 674, 62, 44],
-  reclist: [150, 732, 70, 42], home: [235, 732, 70, 42],
-  up: [149, 876, 48, 36], left: [98, 931, 40, 50], ok: [149, 926, 50, 50], right: [201, 931, 40, 50], down: [149, 978, 48, 36],
-  sub: [49, 1027, 42, 42], back: [248, 1026, 42, 42],
-  blue: [54, 1089, 50, 28], red: [118, 1089, 50, 28], green: [182, 1089, 50, 28], yellow: [245, 1089, 50, 28],
-  chlist: [57, 882, 60, 100],
+  power: [55, 85, 52, 56], tvpower: [55, 143, 52, 38], input: [54, 203, 52, 34], vol: [182, 171, 54, 98], mute: [245, 204, 54, 36],
+  rew: [60, 540, 66, 56], play: [150, 541, 92, 58], ff: [238, 543, 66, 58],
+  skipb: [60, 607, 66, 40], pause: [150, 609, 92, 40], skipf: [238, 610, 66, 40],
+  back10: [60, 668, 66, 44], stop: [150, 669, 92, 44], next30: [238, 670, 66, 44],
+  reclist: [150, 731, 76, 44], home: [235, 733, 74, 44],
+  up: [150, 870, 48, 36], left: [99, 930, 38, 50], ok: [150, 923, 54, 54], right: [202, 930, 38, 50], down: [150, 977, 48, 36],
+  sub: [48, 1026, 44, 44], back: [246, 1026, 44, 44],
+  blue: [52, 1086, 52, 30], red: [117, 1086, 52, 30], green: [182, 1086, 52, 30], yellow: [246, 1086, 52, 30],
+  chlist: [60, 876, 62, 100],
 };
 const ROUND = ['power', 'ok', 'sub', 'back'];
 const NAMES = {
@@ -19,8 +19,8 @@ const NAMES = {
   up: '上', down: '下', left: '左', right: '右', ok: '決定', sub: 'サブメニュー', back: '戻る', blue: '青', red: '赤', green: '緑', yellow: '黄', chlist: 'チャンネル録画一覧',
 };
 // 「チャンネル録画一覧」は弓なりのボタンなので、形を別に描く
-const polar = (r, a) => [149 + r * Math.cos(a * Math.PI / 180), 926 + r * Math.sin(a * Math.PI / 180)].map(n => n.toFixed(1)).join(' ');
-const CHLIST = `M${polar(123, 177)}A123 123 0 0 1 ${polar(123, 235)}L${polar(95, 235)}A95 95 0 0 0 ${polar(95, 177)}Z`;
+const polar = (r, a) => [150 + r * Math.cos(a * Math.PI / 180), 923 + r * Math.sin(a * Math.PI / 180)].map(n => n.toFixed(1)).join(' ');
+const CHLIST = `M${polar(121, 178)}A121 121 0 0 1 ${polar(121, 236)}L${polar(96, 236)}A96 96 0 0 0 ${polar(96, 178)}Z`;
 
 let svgCount = 0;
 function remoteSvg(on, crop) {
@@ -39,7 +39,7 @@ function remoteSvg(on, crop) {
     return `<rect ${attr} x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="${ROUND.includes(k) ? w / 2 : 8}"/>`;
   };
   return `<svg class="remote" viewBox="${box}" role="img" aria-label="リモコンの写真。押すボタン：${on.map(k => NAMES[k]).join('、')}">` +
-    `<clipPath id="${id}c"><path d="M9 45Q9 38 16 35Q80 12 149 11Q220 12 283 35Q291 38 291 45L292 1373Q292 1382 284 1386Q220 1418 145 1419Q75 1418 16 1388Q9 1384 9 1375Z"/></clipPath>` +
+    `<clipPath id="${id}c"><path d="M10 45Q10 35 16 32Q80 12 150 12Q220 12 282 34Q289 37 289 45L290 1362Q290 1371 283 1375Q220 1406 148 1407Q75 1407 14 1377Q8 1373 8 1364Z"/></clipPath>` +
     `<mask id="${id}m"><path fill="#fff" d="M0 0h${W}v${H}H0z"/>${on.map(k => shape(k, 'fill="#000"')).join('')}</mask>` +
     `<g clip-path="url(#${id}c)"><image href="remote.jpg" width="${W}" height="${H}" preserveAspectRatio="none"/><path class="dim" mask="url(#${id}m)" d="M0 0h${W}v${H}H0z"/></g>` +
     `${on.map(k => shape(k, 'class="halo"')).join('')}</svg>`;
