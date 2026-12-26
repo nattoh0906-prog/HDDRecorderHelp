@@ -125,7 +125,7 @@ const card = (h, pic, t, d) => `<a class="card" href="#${h}">${thumb[pic]}<span>
 
 function home() {
   return `${memo ? `<section class="keepbox"><h2>📌 覚えている番組</h2>${place()}
-    <a class="btn go" href="#memo">この番組を見る ▶︎</a><a class="btn go sub" href="#forget">✕ 覚えた番組を消す</a></section>` : ''}<h1>何をしますか？</h1>
+    <a class="btn go" href="#memo">覚えた番組を見る ▶︎</a><a class="btn go sub" href="#forget">✕ 覚えた番組を消す</a></section>` : ''}<h1>何をしますか？</h1>
   <nav class="cards" aria-label="したいこと">
     ${card('where', 'find', '番組名で選んで見る', '名前を入れる・一覧から選ぶ')}
     ${card('find', 'list', '種類で選んで見る', '映画・ドラマ・バラエティなど')}
@@ -201,8 +201,8 @@ const where = () => back('find', '選び直す') + `<h1>番組名で選んで見
 const spot = (p, n) => `<span><em>${p}</em>ページ目</span><span>上から<em>${n}</em>番目</span>`;
 const page = n => `<svg width="60" height="100" viewBox="0 0 60 100" aria-hidden="true">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => `<rect x="2" y="${i * 11 - 9}" width="56" height="8" rx="2" fill="${i === n ? '#ffd21f' : '#4a5c9e'}"/>`).join('')}</svg>`;
 const place = () => `<div class="hit spot"><div><b>${esc(memo.t) || '選んだ番組'}</b><p><i>${memo.h}番のHDD</i></p><p>${spot(memo.p, memo.n)}</p>${memo.fn ? `<p>「まとめ」を開いた中の</p><p>${spot(memo.fp, memo.fn)}</p>` : ''}</div>${page(memo.fn || memo.n)}</div>`;
-const memoPage = () => back('where', '別の番組を選ぶ') + `<h1>この番組を見ます</h1>${place()}
-  <a class="btn go" href="#look-1">テレビで見る手順へ ▶︎</a>
+const memoPage = () => back('where', '別の番組を選ぶ') + `<h1>📌 この番組を覚えました</h1>${place()}
+  <a class="btn go" href="#look-1">覚えた番組を見る手順へ ▶︎</a>
   <p class="cap">この場所は、番組を選ぶときにもう一度出ます。録画が増えると、場所が少しずれることがあります。</p>
   <a class="row" href="#forget">✕ 覚えた番組を消す</a>`;
 const forget = () => `<h1>覚えた番組を、消しますか？</h1>${place()}
