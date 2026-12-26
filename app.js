@@ -41,7 +41,7 @@ const homemap = () => `<figure class="tv"><svg class="tabs" viewBox="0 0 380 214
   <text x="341" y="107" fill="#b3261e">① 上</text><text x="252" y="107" fill="#b3261e">② 左</text><text x="128" y="107" fill="#b3261e">③ 左</text></svg>
   <figcaption>点線の「新着番組」から、黄色い所へ動きます。</figcaption></figure>`;
 const TABS = {
-  homemap,
+  homeset: () => homemap() + tv('home'),
   taball: () => tabs(LEFT, 3, 3, '「すべて」＝レコーダーの中'),
   tabusb: () => tabs(LEFT, 3, 1, '黄色い所まで動けば大丈夫です。') + tv('usb1'),
   tabno: () => tabs(LEFT, 3, 1, '黄色い所まで動けば大丈夫です。') + tv('usbno'),
