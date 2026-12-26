@@ -6,19 +6,12 @@ const rows = ['映画「夏の手紙」', '<em>まとめ</em>ドラマ「港町�
 const list = (tab, pick) => `<div class="s-top">録画一覧</div><div class="s-tabs">${(tab === 3 ? ['すべて', 'ドラマ', '映画', '名前'] : ['USB-HDD', 'おまかせ', 'すべて']).map((x, i) =>
   `<span class="${i === tab ? 'sel' : ''}">${x}</span>`).join('')}</div>` +
   rows.map((r, i) => `<p class="${i === pick ? 'cur' : ''}">${r}</p>`).join('');
-const guide = (day, pick, mark) => `<div class="s-day ${mark ? 'mark' : ''}"><span>青 前の日</span><b>${day}</b><span>赤 次の日</span></div>
-  <div class="s-grid">${['日テレ', 'テレ朝', 'TBS', 'フジ'].map(c => `<i>${c}</i>`).join('')}${
-  ['ニュース', 'クイズ', 'アニメ', '料理', 'ドラマ', '音楽', 'バラエティ', '旅'].map((p, i) =>
-    `<span class="${i === pick ? 'cur' : ''}">${p}</span>`).join('')}</div>`;
 const around = on => `<div class="s-around"><span>新着番組・通常録画など</span><i>番組の<br>映像</i><b class="${on ? 'cur' : ''}">シ<br>｜<br>ン<br>一<br>覧</b><span>似たものおすすめ</span></div>`;
 const TV = {
   on: () => `<div class="s-mid">レコーダーの画面</div>`,
   list: () => list(2, 0),
   pick: () => list(want ? 0 : 2, 1),
   pickkid: () => list(3, 1),
-  guide: () => guide('12月20日（日）', -1),
-  day: () => guide('12月19日（土）', -1, true),
-  cell: () => guide('12月19日（土）', 4),
   menu: () => `<div class="s-in"><p>先頭から再生</p><p>番組消去</p><p>番組編集</p><p class="cur">チャプター一覧へ</p></div>`,
   chaps: () => `<div class="s-top">チャプター一覧</div><div class="s-ch">${[1, 2, 3, 4, 5, 6].map(n => `<span class="${n === 3 ? 'cur' : ''}">場面${n}</span>`).join('')}</div>`,
   pmenu: () => around(false),
@@ -48,9 +41,10 @@ const homemap = () => `<figure class="tv"><svg class="tabs" viewBox="0 0 380 214
   <text x="341" y="107" fill="#b3261e">① 上</text><text x="252" y="107" fill="#b3261e">② 左</text><text x="128" y="107" fill="#b3261e">③ 左</text></svg>
   <figcaption>点線の「新着番組」から、黄色い所へ動きます。</figcaption></figure>`;
 const TABS = {
-  homemap,
+  homeset: () => homemap() + tv('home'),
   taball: () => tabs(LEFT, 3, 3, '「すべて」＝レコーダーの中'),
   tabusb: () => tabs(LEFT, 3, 1, '黄色い所まで動けば大丈夫です。') + tv('usb1'),
+  tabno: () => tabs(LEFT, 3, 1, '黄色い所まで動けば大丈夫です。') + tv('usbno'),
   tabkid: () => tabs(['すべて', '最新録画', 'ドラマ', '映画', '名前'], 0, 4, '名前のタブに、録画が入っています。'),
 };
 const PHOTOS = {
@@ -58,6 +52,9 @@ const PHOTOS = {
   usb1: ['録画一覧の画面。上に並んだ中から「USB-HDD」が選ばれている', 1400, 788, '実際のテレビ画面です。番組名はぼかしています。'],
   ...Object.fromEntries([1, 2, 3].map(n => [`usb${n}no`, [`録画一覧の画面の上の部分。「USB-HDD：登録番号 ${n}」と出ている`, 760, 150, `画面の上の部分です。${n}番のHDDのとき`]])),
   movies: ['録画一覧に「映画」という名前のまとめが出ている', 760, 300, '「映画」の場所は、毎回変わります。'],
+  ch: ['チャンネル録画一覧の画面。放送局ごとに、時間の順で番組が並んでいる', 1400, 805],
+  chday: ['左の日付と、下の「青 前日」が赤い枠で囲まれている', 800, 392, '左の日付が、前の日に変わります。'],
+  chcell: ['番組表の一部。選んでいる番組がオレンジ色になっている', 750, 312, 'オレンジ色が、今選んでいる番組です。'],
   home2: ['「ホーム」を押した直後の画面。「新着番組」が黄色い枠で囲まれている', 1200, 675],
   home: ['ホーム画面。「初期設定／リモコン設定」が黄色い枠で囲まれている', 1200, 675],
   set1: ['初期設定／リモコン設定の画面。「HDD／ディスク／USB-HDD設定」が選ばれている', 1000, 810],
@@ -67,7 +64,7 @@ const PHOTOS = {
   ejectno: ['取り外しの確認画面。「登録番号は 3 です」の数字が赤い枠で囲まれている', 1100, 765, '例です。番号は毎回変わります。'],
   ready: ['「USB-HDDを安全に取り外す準備が出来ました」という画面', 1100, 690],
 };
-const photo = (k, [alt, w, h, cap = '実際のテレビ画面です。']) => `<figure class="tv p-${k}"><img src="screens/${k}.jpg" alt="${alt}" width="${w}" height="${h}"><figcaption>${cap}</figcaption></figure>`;
+const photo = (k, [alt, w, h, cap = '実際のテレビ画面です。']) => `<figure class="tv p-${k}"><img src="screens/${k}.webp" decoding="sync" alt="${alt}" width="${w}" height="${h}"><figcaption>${cap}</figcaption></figure>`;
 const drawn = k => `<figure class="tv"><div class="glass g-${k}" role="img" aria-label="テレビ画面のイメージ">${TV[k]()}</div><figcaption>画面はイメージです。実際と少し違います。</figcaption></figure>`;
 const tv = k => TABS[k] ? TABS[k]() : k === 'usbask' ? tv('usb1no') : k === 'usbno' ? tv(`usb${want || 1}no`) : PHOTOS[k] ? photo(k, PHOTOS[k]) : drawn(k);
 
@@ -112,6 +109,7 @@ const hub = mode => {
 // ---------- 画面 ----------
 const back = (h, t) => `<a class="back" href="#${h}">◀︎ ${t}</a>`;
 const thumb = {
+  find: '<svg viewBox="3 5 88 66" aria-hidden="true"><path stroke="#0b4f6c" stroke-width="10" stroke-linecap="round" d="M58 48l17 16"/><circle cx="43" cy="32" r="23" fill="#ffd21f" stroke="#0b4f6c" stroke-width="8"/><path fill="#0b4f6c" d="M31 23h24v5H31zM31 31h24v5H31zM31 39h15v5H31z"/></svg>',
   list: '<svg viewBox="0 0 64 48" aria-hidden="true"><rect class="a" width="64" height="42" rx="5"/><path class="b" d="M8 9h48v7H8z"/><path class="c" d="M8 20h34v5H8zM8 29h40v5H8z"/><path class="a" d="M20 44h24v4H20z"/></svg>',
   guide: '<svg viewBox="0 0 64 48" aria-hidden="true"><rect class="a" y="4" width="64" height="44" rx="5"/><path class="a" d="M14 0h6v8h-6zM44 0h6v8h-6z"/><path class="c" d="M7 16h14v12H7zM25 16h14v12H25zM43 16h14v12H43zM7 31h14v11H7zM43 31h14v11H43z"/><path class="b" d="M25 31h14v11H25z"/></svg>',
   play: '<svg viewBox="0 0 64 48" aria-hidden="true"><circle class="a" cx="32" cy="24" r="23"/><path class="b" d="M25 13l19 11-19 11z"/></svg>',
@@ -122,7 +120,7 @@ const card = (h, pic, t, d) => `<a class="card" href="#${h}">${thumb[pic]}<span>
 function home() {
   return `<h1>何をしますか？</h1>
   <nav class="cards" aria-label="したいこと">
-    ${Object.entries(GUIDES).filter(([, g]) => g.pic).map(([k, g]) => card(g.start || k + '-1', g.pic, g.title, g.short)).join('')}
+    ${Object.entries(GUIDES).filter(([, g]) => g.pic).map(([k, g]) => card(g.start || k + '-1', g.pic, g.title, g.short)).join(card('where', 'find', '番組の場所をさがす', '何番のHDDにあるかを調べる'))}
     ${card('play', 'play', '早送り・巻戻し・一時停止', '番組を見ている途中の操作')}
     ${card('hdd', 'hdd', '外付けHDDを切り替える', '見たい番組が別のHDDにあるとき')}
   </nav>
@@ -134,21 +132,22 @@ function home() {
 function step(key, n) {
   const g = GUIDES[key], total = g.steps.length;
   if (key === 'hddsw' && n === 1) setWas(0);
-  at = /^(hddsw|look)$/.test(key) && n > 1 && !g.steps[n - 1].end ? `${key}-${n}` : '';
+  at = /^(hddsw|look|after)$/.test(key) && (n > 1 || key === 'after') && !g.steps[n - 1].end ? `${key}-${n}` : '';
   let s = g.steps[n - 1];
   if (s.all && !want) s = { ...s, ...s.all };
   const title = s.hub === 'on' && want ? `${want}番のスイッチを、1つだけ入れる` : s.hub === 'off' && was ? `この画面が出たら、${was}番のスイッチを切る` : s.t;
-  const toDrama = seekDrama && key === 'hddsw' && s.end;
+  // 切り替えの最後は「番組を見る」へ。ドラマをさがしている途中なら、そのHDDの中をさがす画面へ
+  const last = key === 'hddsw' && n === total, found = key === 'after' && n === 2 && seekDrama;
+  const [href, label] = last ? ['after-1', seekDrama ? '🎭 ドラマをさがす' : '📺 番組を見る'] : found ? [`drama-${want}`, '🎭 ドラマをさがす'] : [`${key}-${n + 1}`, 'できた。次へ'];
   return `<div class="stepview"><div class="head"><p class="where">${g.title}</p>
     <div class="dots" role="img" aria-label="全部で${total}つのうち${n}つめ">${g.steps.map((_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}<span>${n}／${total}</span></div>
     <h1>${title}</h1>${was && (s.tv === 'eject' || s.hub === 'off') ? `<p class="was">切るのは <b>${was}</b> 番</p>` : ''}${s.d ? `<p class="d">${s.d}</p>` : ''}${s.skip ? `<p class="skip">${s.skip}</p>` : ''}${s.warn ? `<p class="warn small">${s.warn}</p>` : ''}</div>
     <div class="pics">${s.end ? tv(s.tv) + (s.b ? remote(s.b) : '') : (s.hub && s.tv ? tv(s.tv) : '') + (s.hub ? hub(s.hub) : '') + (s.b?.length ? remote(s.b, s.cap) : '') + (s.tv && !s.hub ? tv(s.tv) : '')}</div>
-    ${toDrama ? `<a class="btn go big" href="#drama-${want}"><span>🎭 ドラマをさがす ▶︎</span></a>` : ''}
-    ${want === 3 && !seekDrama && (key === 'hddsw' && s.end || key === 'rec' && n === 5) ? '<a class="row" href="#movies">映画のさがし方</a>' : ''}
+    ${want === 3 && !seekDrama && (key === 'after' && s.end || key === 'rec' && n === 5) ? '<a class="row" href="#movies">映画のさがし方</a>' : ''}
     ${s.end ? (g.note ? `<p class="warn">${g.note}</p>` : '') + `<div class="after">${g.after.map(([h, t]) => `<a class="row" href="#${h}">${t}</a>`).join('')}</div>` : ''}</div>
     <div class="nav${s.ask ? ' ask' : ''}">${n > 1 ? `<a class="btn sub" href="#${key}-${n - 1}">◀︎ 前へ</a>` : `<a class="btn sub" href="#${key === 'look' && seekDrama ? 'drama' : key === 'look' && want ? `usb-${want}` : g.from || 'top'}">◀︎ 前へ</a>`}
     ${s.ask ? [1, 2, 3].map(i => `<a class="btn" data-was="${i}" href="#${s.ask === 'look' ? seekDrama ? `drama-${i}` : (i === want || !want ? 'rec-5' : 'hddsw-1') : i === want ? 'already' : `${key}-${n + 1}`}" aria-label="${i}番">${i}</a>`).join('')
-      : s.end ? `<a class="btn${toDrama ? ' sub' : ''}" href="#top">おわる</a>` : `<a class="btn" href="#${key}-${n + 1}">できた。次へ ▶︎</a>`}</div>`;
+      : s.end ? '<a class="btn" href="#top">おわる</a>' : `<a class="btn${last || found ? ' lit' : ''}" href="#${href}">${label} ▶︎</a>`}</div>`;
 }
 
 const play = () => `<h1>番組を見ている途中の操作</h1><p class="d">したいことを選ぶと、押すボタンが出ます。</p>
@@ -170,8 +169,8 @@ const disks = n => `<div class="disks">${[1, 2, 3].map(i => {
 
 // 番組がどのHDDにあるかは、別アプリ「録画さがし」で調べる
 const FINDER = 'https://claude.ai/artifact/Y1V8hE1YuqAeHKi7ejNEDy';
-const byName = `<a class="btn go" href="#where">🔍 番組の名前でさがす ▶︎</a>`;
-const where = () => back('find', '選び直す') + `<h1>番組の名前でさがす</h1>
+const byName = `<a class="btn go" href="#where">🔍 番組の場所をさがす ▶︎</a>`;
+const where = () => back('find', '選び直す') + `<h1>番組の場所をさがす</h1>
   <a class="btn go" href="${FINDER}" target="_blank" rel="noopener">「録画さがし」を開く ↗︎</a>
   <p class="d">番組の名前を入れると、場所が出ます。</p>
   <div class="hit" role="img" aria-label="結果の例。USB-HDD 3、2ページ目、上から4番目"><b>番組の名前</b><p><i>USB-HDD 3</i><span><em>2</em>ページ目</span><span>上から<em>4</em>番目</span></p></div>
@@ -219,6 +218,8 @@ const movies = () => back('usb-3', '3番のHDD') + `<h1>映画のさがし方</h
 const quit = n => {
   const go = GUIDES.hddsw.steps.findIndex(s => s.hub) + 1, ask = GUIDES.hddsw.steps.findIndex(s => s.ask) + 1;
   const resume = c => `<a class="btn go ${c}" href="#hddsw-${n}">切り替えを続ける ▶︎</a>`, top = c => `<a class="btn go ${c}" href="#top">最初の画面へ</a>`;
+  if (n === GUIDES.hddsw.steps.length) return `<h1>${want ? want + '番の' : ''}スイッチは、入れましたか？</h1>
+    <a class="btn go" href="#top">入れた。最初の画面へ</a><a class="btn go sub" href="#hddsw-${n}">まだ。手順に戻る ▶︎</a>`;
   if (n >= go) return `<h1>今やめると、外付けHDDが使えません</h1><p class="warn">あと少しです。最後まで進めてください。</p>
     ${resume('')}${top('sub')}`;
   return `<h1>テレビの画面を元に戻します</h1>${n >= ask
@@ -244,7 +245,7 @@ const INDEX = [
   ...Object.entries(PLACES).map(([n, p]) => ['usb-' + n, p.t, p.words]),
   ...PLAY.map(p => [p.id, p.t, p.words + p.d]),
   ...TROUBLE.map(t => [t.id, t.t, t.words + t.s.join('')]),
-  ['where', '番組の名前でさがす', '題名 タイトル 検索 どこ 何番 録画さがし'],
+  ['where', '番組の場所をさがす', '題名 タイトル 検索 どこ 何番 録画さがし'],
   ['drama', 'ドラマは、2番か3番にあります', 'ドラマ 連続'],
   ['movies', '映画のさがし方', '映画 シリーズ フォルダ まとめ 3番'],
   ['hdd', '外付けHDDのしくみ', '外付け USB ハードディスク つなぎ替え'],
@@ -261,7 +262,7 @@ function search(q) {
 
 // ---------- 切り替え ----------
 function view(h) {
-  const m = h.match(/^(rec|week|scene|chap|hddsw|look|kid)-(\d+)$/);
+  const m = h.match(/^(rec|week|scene|chap|hddsw|look|kid|after)-(\d+)$/);
   if (m && GUIDES[m[1]].steps[m[2] - 1]) return step(m[1], +m[2]);
   if (h === 'play') return play();
   if (h === 'help') return help();
@@ -269,7 +270,7 @@ function view(h) {
   if (u) { setWant(+u[1]); seekDrama = false; return usb(want); }
   const dr = h.match(/^drama-([123])$/);
   if (dr) { setWant(+dr[1]); seekDrama = true; return dramaIn(want); }
-  if (!/^(rec|hddsw|look|kid)-/.test(h) && h !== 'recover' && h !== 'movies' && h !== 'already' && !h.startsWith('quit-') && !(at && (h === 'help' || TROUBLE.some(t => t.id === h)))) { setWant(0); at = ''; seekDrama = h === 'drama'; }
+  if (!/^(rec|hddsw|look|kid|after)-/.test(h) && h !== 'recover' && h !== 'movies' && h !== 'already' && !h.startsWith('quit-') && !(at && (h === 'help' || TROUBLE.some(t => t.id === h)))) { setWant(0); at = ''; seekDrama = h === 'drama'; }
   const x = h.match(/^quit-(\d+)$/);
   if (x && GUIDES.hddsw.steps[x[1] - 1]) return quit(+x[1]);
   if (h === 'movies') return movies();
@@ -314,11 +315,11 @@ function draw() {
   if (go) { setWant(+go[1]); location.replace('#hddsw-1'); return; }
   app.innerHTML = view(h);
   // 下のタブ。HDDの切り替え中は、いきなり離れず案内をはさむ
-  const step = h.match(/^hddsw-(\d+)$/), busy = step && +step[1] > 1 && +step[1] < GUIDES.hddsw.steps.length;
+  const step = h.match(/^hddsw-(\d+)$/), busy = step && +step[1] > 1;
   const now = app.querySelector('.cards') ? 'top' : h === 'play' || /^(scene|chap)-/.test(h) || PLAY.some(p => p.id === h) ? 'play' : h === 'help' || TROUBLE.some(t => t.id === h) ? 'help' : 'find';
   tabbar.innerHTML = MENU.map(([k, t, d]) => `<a href="#${busy && k !== 'help' ? `quit-${step[1]}` : k}"${k === now ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${d}"/></svg>${t}</a>`).join('');
   app.querySelectorAll('h1,h2,.tiles b,.disks b,.flow b,.card b,.card small,.d,.skip,.warn:not(:has(ul)),.warn li span,.fix li span').forEach(phrase);
-  document.body.classList.toggle('stepping', /^(rec|week|scene|chap|hddsw|look)-/.test(h));
+  document.body.classList.toggle('stepping', /^(rec|week|scene|chap|hddsw|look|after)-/.test(h));
   scrollTo(0, 0);
   if (!first) app.focus({ preventScroll: true });
   first = false;
@@ -340,5 +341,10 @@ size.addEventListener('click', () => {
   try { localStorage.setItem('big', on ? '1' : '0'); } catch { /* 同上 */ }
 });
 draw();
+// 写真は、使う前に1枚ずつ読み込んでおく（リモコンの写真は index.html で最初に読み込む）
+const kept = [];
+const warm = names => { if (!names.length) return; const i = new Image(); kept.push(i); i.onload = i.onerror = () => warm(names.slice(1)); i.src = names[0]; };
+const warmAll = () => warm(['remote.webp', ...Object.keys(PHOTOS).map(k => `screens/${k}.webp`)]);
+if (document.readyState === 'complete') warmAll(); else addEventListener('load', warmAll);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 }
