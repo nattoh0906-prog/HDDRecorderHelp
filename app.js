@@ -151,7 +151,7 @@ function step(key, n) {
   return `<div class="stepview"><div class="head"><p class="where">${g.title}</p>
     <div class="dots" role="img" aria-label="全部で${total}つのうち${n}つめ">${g.steps.map((_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}<span>${n}／${total}</span></div>
     <h1>${title}</h1>${was && (s.tv === 'eject' || s.hub === 'off') ? `<p class="was">切るのは <b>${was}</b> 番</p>` : ''}${s.d ? `<p class="d">${s.d}</p>` : ''}${s.skip ? `<p class="skip">${s.skip}</p>` : ''}${s.warn ? `<p class="warn small">${s.warn}</p>` : ''}</div>
-    ${here ? place() : ''}<div class="pics">${s.end ? tv(s.tv) + (s.b ? remote(s.b, s.cap) : '') : (s.hub && s.tv ? tv(s.tv) : '') + (s.hub ? hub(s.hub) : '') + (s.b?.length ? remote(s.b, s.cap) : '') + (s.tv && !s.hub ? tv(s.tv) : '')}</div>
+    ${here ? place() : s.tv === 'pick' ? seek : ''}<div class="pics">${s.end ? tv(s.tv) + (s.b ? remote(s.b, s.cap) : '') : (s.hub && s.tv ? tv(s.tv) : '') + (s.hub ? hub(s.hub) : '') + (s.b?.length ? remote(s.b, s.cap) : '') + (s.tv && !s.hub ? tv(s.tv) : '')}</div>
     ${want === 3 && !seekDrama && !here && !(memo && s.end) && (key === 'after' && s.end || key === 'rec' && n === 2) ? '<a class="row" href="#movies">映画のさがし方</a>' : ''}
     ${s.end ? (g.note ? `<p class="warn">${g.note}</p>` : '') + `<div class="after">${g.after.map(([h, t]) => `<a class="row" href="#${h}">${t}</a>`).join('')}</div>` : ''}</div>
     <div class="nav${s.ask ? ' ask' : ''}">${n > 1 ? `<a class="btn sub" href="#${key}-${n - 1}">◀︎ 前へ</a>` : `<a class="btn sub" href="#${key === 'look' && seekDrama ? 'drama' : key === 'look' && want ? `usb-${want}` : g.from || 'top'}">◀︎ 前へ</a>`}
@@ -204,6 +204,8 @@ const memoPage = () => back('where', '別の番組をさがす') + `<h1>この�
   <p class="cap">番組を選ぶ画面で、もう一度出ます。録画が増えると、場所が少しずれることがあります。</p>
   <a class="row" href="#forget">この番組をやめる</a>`;
 
+const seek = '<a class="row seek" href="#where">🔍 ない？ 番組の場所をさがす</a>';
+
 const find = () => `<h1>何を見ますか？</h1>
   ${byName}
   <div class="tiles">${[['usb-3', '🎬', '映画', '3番'], ['drama', '🎭', 'ドラマ', '2番か3番'], ['usb-1', '😆', 'バラエティ', '1番'], ['rec-1', '🆕', '録画したばかり', 'レコーダーの中'], ['kid-1', '👦', '子どもの番組', 'レコーダーの中'], ['week-1', '📅', '最近2週間の民放', '日テレ・朝日・TBS・フジ']]
@@ -220,7 +222,8 @@ const dramaIn = n => n === 1
   <a class="btn go" href="#go-3">3番に切り替える ▶︎</a>`
   : `<h1>今は${n}番です。この中からさがします</h1>${disks(n)}${remote(['skipb', 'skipf', 'up', 'down'], '「スキップ」でページ、上下で番組')}
   <a class="btn go" href="#rec-2">見つけた。番組を見る ▶︎</a>
-  <a class="btn go sub" href="#go-${5 - n}">なかった。${5 - n}番に切り替える ▶︎</a>`;
+  <a class="btn go sub" href="#go-${5 - n}">なかった。${5 - n}番に切り替える ▶︎</a>
+  ${seek}`;
 
 const usb = n => {
   const p = PLACES[n];
