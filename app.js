@@ -12,7 +12,6 @@ const guide = (day, pick, mark) => `<div class="s-day ${mark ? 'mark' : ''}"><sp
     `<span class="${i === pick ? 'cur' : ''}">${p}</span>`).join('')}</div>`;
 const around = on => `<div class="s-around"><span>新着番組・通常録画など</span><i>番組の<br>映像</i><b class="${on ? 'cur' : ''}">シ<br>｜<br>ン<br>一<br>覧</b><span>似たものおすすめ</span></div>`;
 const TV = {
-  input: () => `<div class="s-in"><b>入力切換</b><p>テレビ</p><p class="cur">HDMI（レコーダー）</p><p>HDMI</p></div>`,
   on: () => `<div class="s-mid">レコーダーの画面</div>`,
   list: () => list(2, 0),
   pick: () => list(want ? 0 : 2, 1),
@@ -55,6 +54,7 @@ const TABS = {
   tabkid: () => tabs(['すべて', '最新録画', 'ドラマ', '映画', '名前'], 0, 4, '名前のタブに、録画が入っています。'),
 };
 const PHOTOS = {
+  input: ['テレビの入力切換の一覧。上から2番目の「Panasonic BD」が黄色く選ばれている', 720, 476],
   usb1: ['録画一覧の画面。上に並んだ中から「USB-HDD」が選ばれている', 1400, 788, '実際のテレビ画面です。番組名はぼかしています。'],
   ...Object.fromEntries([1, 2, 3].map(n => [`usb${n}no`, [`録画一覧の画面の上の部分。「USB-HDD：登録番号 ${n}」と出ている`, 760, 150, `画面の上の部分です。${n}番のHDDのとき`]])),
   movies: ['録画一覧に「映画」という名前のまとめが出ている', 760, 300, '「映画」の場所は、毎回変わります。'],
@@ -67,7 +67,7 @@ const PHOTOS = {
   ejectno: ['取り外しの確認画面。「登録番号は 3 です」の数字が赤い枠で囲まれている', 1100, 765, '例です。番号は毎回変わります。'],
   ready: ['「USB-HDDを安全に取り外す準備が出来ました」という画面', 1100, 690],
 };
-const photo = (k, [alt, w, h, cap = '実際のテレビ画面です。']) => `<figure class="tv"><img src="screens/${k}.jpg" alt="${alt}" width="${w}" height="${h}"><figcaption>${cap}</figcaption></figure>`;
+const photo = (k, [alt, w, h, cap = '実際のテレビ画面です。']) => `<figure class="tv p-${k}"><img src="screens/${k}.jpg" alt="${alt}" width="${w}" height="${h}"><figcaption>${cap}</figcaption></figure>`;
 const drawn = k => `<figure class="tv"><div class="glass g-${k}" role="img" aria-label="テレビ画面のイメージ">${TV[k]()}</div><figcaption>画面はイメージです。実際と少し違います。</figcaption></figure>`;
 const tv = k => TABS[k] ? TABS[k]() : k === 'usbask' ? tv('usb1no') : k === 'usbno' ? tv(`usb${want || 1}no`) : PHOTOS[k] ? photo(k, PHOTOS[k]) : drawn(k);
 
