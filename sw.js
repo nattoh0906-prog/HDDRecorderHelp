@@ -1,5 +1,5 @@
 // いつも新しい内容を優先し、電波がないときは前回の内容を出す
-const CACHE = 'guide-v11';
+const CACHE = 'guide-v12';
 const FILES = ['./', 'index.html', 'style.css', 'remote.js', 'content.js', 'app.js', 'manifest.webmanifest', 'icon.svg', 'icon.png', 'remote.jpg',
   ...['home', 'set1', 'set2', 'set3', 'eject', 'ejectno', 'ready', 'usb1', 'usb1no', 'usb2no', 'usb3no', 'movies'].map(n => `screens/${n}.jpg`)];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); });
