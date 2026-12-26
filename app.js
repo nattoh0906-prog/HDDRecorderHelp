@@ -44,6 +44,7 @@ const TABS = {
   homemap,
   taball: () => tabs(LEFT, 3, 3, '「すべて」＝レコーダーの中'),
   tabusb: () => tabs(LEFT, 3, 1, '黄色い所まで動けば大丈夫です。') + tv('usb1'),
+  tabno: () => tabs(LEFT, 3, 1, '黄色い所まで動けば大丈夫です。') + tv('usbno'),
   tabkid: () => tabs(['すべて', '最新録画', 'ドラマ', '映画', '名前'], 0, 4, '名前のタブに、録画が入っています。'),
 };
 const PHOTOS = {
@@ -131,21 +132,22 @@ function home() {
 function step(key, n) {
   const g = GUIDES[key], total = g.steps.length;
   if (key === 'hddsw' && n === 1) setWas(0);
-  at = /^(hddsw|look)$/.test(key) && n > 1 && !g.steps[n - 1].end ? `${key}-${n}` : '';
+  at = /^(hddsw|look|after)$/.test(key) && (n > 1 || key === 'after') && !g.steps[n - 1].end ? `${key}-${n}` : '';
   let s = g.steps[n - 1];
   if (s.all && !want) s = { ...s, ...s.all };
   const title = s.hub === 'on' && want ? `${want}番のスイッチを、1つだけ入れる` : s.hub === 'off' && was ? `この画面が出たら、${was}番のスイッチを切る` : s.t;
-  const toDrama = seekDrama && key === 'hddsw' && s.end;
+  // 切り替えの最後は「番組を見る」へ。ドラマをさがしている途中なら、そのHDDの中をさがす画面へ
+  const last = key === 'hddsw' && n === total, found = key === 'after' && n === 2 && seekDrama;
+  const [href, label] = last ? ['after-1', seekDrama ? '🎭 ドラマをさがす' : '📺 番組を見る'] : found ? [`drama-${want}`, '🎭 ドラマをさがす'] : [`${key}-${n + 1}`, 'できた。次へ'];
   return `<div class="stepview"><div class="head"><p class="where">${g.title}</p>
     <div class="dots" role="img" aria-label="全部で${total}つのうち${n}つめ">${g.steps.map((_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}<span>${n}／${total}</span></div>
     <h1>${title}</h1>${was && (s.tv === 'eject' || s.hub === 'off') ? `<p class="was">切るのは <b>${was}</b> 番</p>` : ''}${s.d ? `<p class="d">${s.d}</p>` : ''}${s.skip ? `<p class="skip">${s.skip}</p>` : ''}${s.warn ? `<p class="warn small">${s.warn}</p>` : ''}</div>
     <div class="pics">${s.end ? tv(s.tv) + (s.b ? remote(s.b) : '') : (s.hub && s.tv ? tv(s.tv) : '') + (s.hub ? hub(s.hub) : '') + (s.b?.length ? remote(s.b, s.cap) : '') + (s.tv && !s.hub ? tv(s.tv) : '')}</div>
-    ${toDrama ? `<a class="btn go big" href="#drama-${want}"><span>🎭 ドラマをさがす ▶︎</span></a>` : ''}
-    ${want === 3 && !seekDrama && (key === 'hddsw' && s.end || key === 'rec' && n === 5) ? '<a class="row" href="#movies">映画のさがし方</a>' : ''}
+    ${want === 3 && !seekDrama && (key === 'after' && s.end || key === 'rec' && n === 5) ? '<a class="row" href="#movies">映画のさがし方</a>' : ''}
     ${s.end ? (g.note ? `<p class="warn">${g.note}</p>` : '') + `<div class="after">${g.after.map(([h, t]) => `<a class="row" href="#${h}">${t}</a>`).join('')}</div>` : ''}</div>
     <div class="nav${s.ask ? ' ask' : ''}">${n > 1 ? `<a class="btn sub" href="#${key}-${n - 1}">◀︎ 前へ</a>` : `<a class="btn sub" href="#${key === 'look' && seekDrama ? 'drama' : key === 'look' && want ? `usb-${want}` : g.from || 'top'}">◀︎ 前へ</a>`}
     ${s.ask ? [1, 2, 3].map(i => `<a class="btn" data-was="${i}" href="#${s.ask === 'look' ? seekDrama ? `drama-${i}` : (i === want || !want ? 'rec-5' : 'hddsw-1') : i === want ? 'already' : `${key}-${n + 1}`}" aria-label="${i}番">${i}</a>`).join('')
-      : s.end ? `<a class="btn${toDrama ? ' sub' : ''}" href="#top">おわる</a>` : `<a class="btn" href="#${key}-${n + 1}">できた。次へ ▶︎</a>`}</div>`;
+      : s.end ? '<a class="btn" href="#top">おわる</a>' : `<a class="btn${last || found ? ' lit' : ''}" href="#${href}">${label} ▶︎</a>`}</div>`;
 }
 
 const play = () => `<h1>番組を見ている途中の操作</h1><p class="d">したいことを選ぶと、押すボタンが出ます。</p>
@@ -216,6 +218,8 @@ const movies = () => back('usb-3', '3番のHDD') + `<h1>映画のさがし方</h
 const quit = n => {
   const go = GUIDES.hddsw.steps.findIndex(s => s.hub) + 1, ask = GUIDES.hddsw.steps.findIndex(s => s.ask) + 1;
   const resume = c => `<a class="btn go ${c}" href="#hddsw-${n}">切り替えを続ける ▶︎</a>`, top = c => `<a class="btn go ${c}" href="#top">最初の画面へ</a>`;
+  if (n === GUIDES.hddsw.steps.length) return `<h1>${want ? want + '番の' : ''}スイッチは、入れましたか？</h1>
+    <a class="btn go" href="#top">入れた。最初の画面へ</a><a class="btn go sub" href="#hddsw-${n}">まだ。手順に戻る ▶︎</a>`;
   if (n >= go) return `<h1>今やめると、外付けHDDが使えません</h1><p class="warn">あと少しです。最後まで進めてください。</p>
     ${resume('')}${top('sub')}`;
   return `<h1>テレビの画面を元に戻します</h1>${n >= ask
@@ -258,7 +262,7 @@ function search(q) {
 
 // ---------- 切り替え ----------
 function view(h) {
-  const m = h.match(/^(rec|week|scene|chap|hddsw|look|kid)-(\d+)$/);
+  const m = h.match(/^(rec|week|scene|chap|hddsw|look|kid|after)-(\d+)$/);
   if (m && GUIDES[m[1]].steps[m[2] - 1]) return step(m[1], +m[2]);
   if (h === 'play') return play();
   if (h === 'help') return help();
@@ -266,7 +270,7 @@ function view(h) {
   if (u) { setWant(+u[1]); seekDrama = false; return usb(want); }
   const dr = h.match(/^drama-([123])$/);
   if (dr) { setWant(+dr[1]); seekDrama = true; return dramaIn(want); }
-  if (!/^(rec|hddsw|look|kid)-/.test(h) && h !== 'recover' && h !== 'movies' && h !== 'already' && !h.startsWith('quit-') && !(at && (h === 'help' || TROUBLE.some(t => t.id === h)))) { setWant(0); at = ''; seekDrama = h === 'drama'; }
+  if (!/^(rec|hddsw|look|kid|after)-/.test(h) && h !== 'recover' && h !== 'movies' && h !== 'already' && !h.startsWith('quit-') && !(at && (h === 'help' || TROUBLE.some(t => t.id === h)))) { setWant(0); at = ''; seekDrama = h === 'drama'; }
   const x = h.match(/^quit-(\d+)$/);
   if (x && GUIDES.hddsw.steps[x[1] - 1]) return quit(+x[1]);
   if (h === 'movies') return movies();
@@ -311,11 +315,11 @@ function draw() {
   if (go) { setWant(+go[1]); location.replace('#hddsw-1'); return; }
   app.innerHTML = view(h);
   // 下のタブ。HDDの切り替え中は、いきなり離れず案内をはさむ
-  const step = h.match(/^hddsw-(\d+)$/), busy = step && +step[1] > 1 && +step[1] < GUIDES.hddsw.steps.length;
+  const step = h.match(/^hddsw-(\d+)$/), busy = step && +step[1] > 1;
   const now = app.querySelector('.cards') ? 'top' : h === 'play' || /^(scene|chap)-/.test(h) || PLAY.some(p => p.id === h) ? 'play' : h === 'help' || TROUBLE.some(t => t.id === h) ? 'help' : 'find';
   tabbar.innerHTML = MENU.map(([k, t, d]) => `<a href="#${busy && k !== 'help' ? `quit-${step[1]}` : k}"${k === now ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${d}"/></svg>${t}</a>`).join('');
   app.querySelectorAll('h1,h2,.tiles b,.disks b,.flow b,.card b,.card small,.d,.skip,.warn:not(:has(ul)),.warn li span,.fix li span').forEach(phrase);
-  document.body.classList.toggle('stepping', /^(rec|week|scene|chap|hddsw|look)-/.test(h));
+  document.body.classList.toggle('stepping', /^(rec|week|scene|chap|hddsw|look|after)-/.test(h));
   scrollTo(0, 0);
   if (!first) app.focus({ preventScroll: true });
   first = false;
