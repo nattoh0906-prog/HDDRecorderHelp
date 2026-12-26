@@ -67,7 +67,7 @@ const PHOTOS = {
   ejectno: ['取り外しの確認画面。「登録番号は 3 です」の数字が赤い枠で囲まれている', 1100, 765, '例です。番号は毎回変わります。'],
   ready: ['「USB-HDDを安全に取り外す準備が出来ました」という画面', 1100, 690],
 };
-const photo = (k, [alt, w, h, cap = '実際のテレビ画面です。']) => `<figure class="tv p-${k}"><img src="screens/${k}.jpg" alt="${alt}" width="${w}" height="${h}"><figcaption>${cap}</figcaption></figure>`;
+const photo = (k, [alt, w, h, cap = '実際のテレビ画面です。']) => `<figure class="tv p-${k}"><img src="screens/${k}.webp" decoding="sync" alt="${alt}" width="${w}" height="${h}"><figcaption>${cap}</figcaption></figure>`;
 const drawn = k => `<figure class="tv"><div class="glass g-${k}" role="img" aria-label="テレビ画面のイメージ">${TV[k]()}</div><figcaption>画面はイメージです。実際と少し違います。</figcaption></figure>`;
 const tv = k => TABS[k] ? TABS[k]() : k === 'usbask' ? tv('usb1no') : k === 'usbno' ? tv(`usb${want || 1}no`) : PHOTOS[k] ? photo(k, PHOTOS[k]) : drawn(k);
 
@@ -340,5 +340,10 @@ size.addEventListener('click', () => {
   try { localStorage.setItem('big', on ? '1' : '0'); } catch { /* 同上 */ }
 });
 draw();
+// 写真は、使う前に1枚ずつ読み込んでおく（リモコンの写真は index.html で最初に読み込む）
+const kept = [];
+const warm = names => { if (!names.length) return; const i = new Image(); kept.push(i); i.onload = i.onerror = () => warm(names.slice(1)); i.src = names[0]; };
+const warmAll = () => warm(['remote.webp', ...Object.keys(PHOTOS).map(k => `screens/${k}.webp`)]);
+if (document.readyState === 'complete') warmAll(); else addEventListener('load', warmAll);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 }

@@ -9,7 +9,7 @@
 | 説明の文章・手順 | `content.js` |
 | 外付けHDDの切り替え手順 | `content.js` の `hddsw` |
 | 外付けHDDの名前・USBハブの絵 | `app.js` の `HDDS`・`hub` |
-| リモコンの写真 | `remote.jpg` |
+| リモコンの写真 | `remote.webp` |
 | 写真の上で光らせるボタンの位置 | `remote.js` |
 | どのHDDに何が入っているか | `content.js` の `PLACES` |
 | テレビ画面の写真 | `screens/`、`app.js` の `PHOTOS` |
