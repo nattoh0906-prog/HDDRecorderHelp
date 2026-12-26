@@ -92,7 +92,6 @@ try { was = +sessionStorage.getItem('was') || 0; } catch { /* 同上 */ }
 const HDDS = ['1番', '2番', '3番'];
 const HUB = {
   // [入っているスイッチ, 光らせるスイッチ, 説明, 例]
-  none: [-1, [], '全部のスイッチが切れている', '全部「切」になっている'],
 };
 const hub = mode => {
   const n = want || 1;
@@ -233,7 +232,7 @@ const already = () => back(`hddsw-${GUIDES.hddsw.steps.findIndex(s => s.ask) + 1
 const hdd = () => `<h1>どのHDDを見ますか？</h1>
   ${disks()}
   <h2>切り替えの順番</h2>
-  <ol class="flow"><li>画面で<b>取り外し</b></li><li>スイッチを<b>全部「切」</b></li><li><b>1つだけ「入」</b></li></ol>
+  <ol class="flow"><li>画面で<b>取り外し</b></li><li>今のHDDを<b>「切」</b></li><li>次のHDDを<b>「入」</b></li></ol>
   ${hub('on')}
   <p class="warn">2つ同時に「入」にしないでください。しばらく使えなくなります。</p>
   <a class="row" href="#recover">エラーが出た・動かなくなった</a>`;
