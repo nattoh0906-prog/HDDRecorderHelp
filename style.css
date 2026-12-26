@@ -94,4 +94,4 @@ main{padding-bottom:28px}
 /* ページ全体は動かさず、#scroll の中だけを動かす。下のメニューがずれないようにするため */
 body{position:fixed;inset:0;display:flex;flex-direction:column}#scroll{flex:1;min-height:0;overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}#foot{flex:none}
 #tabs{box-sizing:content-box;height:62px;border-bottom:var(--lift,0px) solid var(--sea);padding-bottom:env(safe-area-inset-bottom)}
-.go+.hit{margin-top:16px}
+.sample{display:block;text-decoration:none;margin-bottom:16px}.sample small{float:right;background:#fff;color:#10222c;border-radius:6px;padding:1px 8px;font-size:.8rem;font-weight:700}.sample .open{margin-top:16px;outline:5px solid #e0291b;outline-offset:4px}.sample strong{position:relative;display:table;margin:20px auto 0;background:#e0291b;color:#fff;border-radius:10px;padding:6px 18px;font-size:1.15rem}.sample strong::before{content:"";position:absolute;left:calc(50% - 12px);top:-12px;border:12px solid transparent;border-top:0;border-bottom-color:#e0291b}

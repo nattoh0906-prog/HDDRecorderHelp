@@ -193,8 +193,8 @@ const byName = `<a class="btn go" href="#where">🔍 番組名で選んで見る
 const where = () => back('find', '選び直す') + `<h1>番組名で選んで見る</h1>
   <ol class="flow"><li><b>名前</b>を入れるか<b>一覧</b>を開く</li><li>見たい<b>番組</b>を選ぶ</li><li>案内どおり<b>リモコン</b>を押す</li></ol>
   <a class="btn go" href="${FINDER}" target="_blank" rel="noopener">番組を選ぶ画面へ ↗︎</a>
-  <div class="hit" role="img" aria-label="録画さがしの結果の例。いちばん下に「この番組を見る」ボタンがある"><b>番組の名前</b><p><i>USB-HDD 3</i>${spot(2, 4)}</p><p class="open">この番組を見る ▶︎</p></div>
-  <p class="cap">名前でさがすと、このように出ます。</p>
+  <h2>番組が出たら、黄色いボタンを押す</h2>
+  <a class="hit sample" href="${FINDER}" target="_blank" rel="noopener" aria-label="次の画面の見本。番組の下にある黄色い「この番組を見る」ボタンを押す。押すと、番組を選ぶ画面が開く"><small>次の画面の見本</small><b>番組の名前</b><p><i>USB-HDD 3</i>${spot(2, 4)}</p><p class="open">この番組を見る ▶︎</p><strong>👆 ここをタップ</strong></a>
   <a class="row" href="#find">出てこないときは、種類で選ぶ</a>
   <h2>HDDの番号がわかっているとき</h2>${disks()}`;
 
