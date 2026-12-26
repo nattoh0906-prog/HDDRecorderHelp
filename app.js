@@ -14,7 +14,6 @@ const TV = {
   input: () => `<div class="s-in"><b>入力切換</b><p>テレビ</p><p class="cur">HDMI（レコーダー）</p><p>HDMI</p></div>`,
   on: () => `<div class="s-mid">レコーダーの画面</div>`,
   list: () => list(1, 0),
-  tabs: () => list(0, -1),
   pick: () => list(1, 1),
   guide: () => guide('12月20日（日）', -1),
   day: () => guide('12月19日（土）', -1, true),
@@ -25,6 +24,8 @@ const TV = {
 };
 // 実際の画面の写真（screens/）。[説明, 幅, 高さ]
 const PHOTOS = {
+  usb1: ['録画一覧の画面。上に並んだ中から「USB-HDD」が選ばれている', 1400, 788, '実際のテレビ画面です。番組名はぼかしています。'],
+  usb1no: ['録画一覧の画面の上の部分。「USB-HDD：登録番号 1」と出ている', 760, 150, '画面の上の部分です。例：1番のHDD'],
   home: ['ホーム画面。「初期設定／リモコン設定」が黄色い枠で囲まれている', 1200, 675],
   set1: ['初期設定／リモコン設定の画面。「HDD／ディスク／USB-HDD設定」が選ばれている', 1000, 810],
   set2: ['HDD／ディスク／USB-HDD設定の画面。「USB-HDD設定」が選ばれている', 1000, 740],
@@ -32,7 +33,7 @@ const PHOTOS = {
   eject: ['取り外しの確認画面。「実行」が選ばれている', 1100, 765],
   ready: ['「USB-HDDを安全に取り外す準備が出来ました」という画面', 1100, 690],
 };
-const photo = (k, [alt, w, h]) => `<figure class="tv"><img src="screens/${k}.jpg" alt="${alt}" width="${w}" height="${h}"><figcaption>実際のテレビ画面です。</figcaption></figure>`;
+const photo = (k, [alt, w, h, cap = '実際のテレビ画面です。']) => `<figure class="tv"><img src="screens/${k}.jpg" alt="${alt}" width="${w}" height="${h}"><figcaption>${cap}</figcaption></figure>`;
 const drawn = k => `<figure class="tv"><div class="glass g-${k}" role="img" aria-label="テレビ画面のイメージ">${TV[k]()}</div><figcaption>画面はイメージです。実際と少し違います。</figcaption></figure>`;
 const tv = k => PHOTOS[k] ? photo(k, PHOTOS[k]) : drawn(k);
 
@@ -94,7 +95,7 @@ function step(key, n) {
   return `<div class="stepview"><div class="head"><p class="where">${g.title}</p>
     <div class="dots" role="img" aria-label="全部で${total}つのうち${n}つめ">${g.steps.map((_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}<span>${n}／${total}</span></div>
     <h1>${s.t}</h1><p class="d">${s.d}</p>${s.skip ? `<p class="skip">${s.skip}</p>` : ''}${s.warn ? `<p class="warn small">${s.warn}</p>` : ''}</div>
-    <div class="pics">${s.end ? tv(s.tv) : (s.hub && s.tv ? tv(s.tv) : '') + (s.hub ? hub(s.hub) : '') + (s.b ? remote(s.b) : '') + (s.tv && !s.hub ? tv(s.tv) : '')}</div>
+    <div class="pics">${s.end ? tv(s.tv) + (s.b ? remote(s.b) : '') : (s.hub && s.tv ? tv(s.tv) : '') + (s.hub ? hub(s.hub) : '') + (s.b ? remote(s.b) : '') + (s.tv && !s.hub ? tv(s.tv) : '')}</div>
     ${s.end ? (g.note ? `<p class="warn">${g.note}</p>` : '') + `<div class="after">${g.after.map(([h, t]) => `<a class="row" href="#${h}">${t}</a>`).join('')}</div>` : ''}</div>
     <div class="nav">${n > 1 ? `<a class="btn sub" href="#${key}-${n - 1}">◀ 前へ</a>` : `<a class="btn sub" href="#${g.from || 'top'}">◀ 前へ</a>`}
     ${s.end ? '<a class="btn" href="#top">おわる</a>' : `<a class="btn" href="#${key}-${n + 1}">できた。次へ ▶</a>`}</div>`;
@@ -117,6 +118,9 @@ const hdd = () => back('top', '最初の画面') + `<h1>外付けHDDは、1台�
     <li><span>先に、レコーダーの画面で「USB-HDDの取り外し」をする。</span></li>
     <li><span>スイッチを全部「切」にしてから、1つだけ「入」にする。</span></li>
     <li><span>2つ同時に「入」にしない。エラーになり、しばらく使えなくなります。</span></li></ul></div>
+  <h2>今つながっているHDDの調べ方</h2>
+  <p class="d">「録画一覧」を押し、左右のボタンで「USB-HDD」を選ぶと、上に番号が出ます。</p>
+  ${tv('usb1no')}
   <a class="btn go" href="#hddsw-1">切り替えを始める ▶</a>
   <a class="row" href="#rec-3">いまつないでいるHDDの番組を見る</a>
   <a class="row" href="#recover">エラーが出た・動かなくなった</a>`;
