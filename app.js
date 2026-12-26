@@ -24,7 +24,7 @@ const TV = {
   pmenu: () => around(false),
   toscene: () => around(true),
   scenes: () => `<div class="s-top">シーン一覧</div><p>19:00　オープニング</p><p>19:04　前半</p><p class="cur">19:32　後半</p><p>19:50　ダイジェスト</p>`,
-  play: () => `<div class="s-play"><svg viewBox="0 0 320 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#f4a259" d="M0 0h320v130H0z"/><circle cx="235" cy="62" r="26" fill="#ffe3a3"/><path fill="#8a4f7d" d="M0 92l70-46 60 40 50-28 80 40 60-22v54H0z"/><path fill="#3a2a4d" d="M0 112l90-22 90 20 140-16v36H0z"/></svg><div class="s-bar"><span>▶ 再生</span><i></i><span>0:12</span></div></div>`,
+  play: () => `<div class="s-play"><svg viewBox="0 0 320 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#f4a259" d="M0 0h320v130H0z"/><circle cx="235" cy="62" r="26" fill="#ffe3a3"/><path fill="#8a4f7d" d="M0 92l70-46 60 40 50-28 80 40 60-22v54H0z"/><path fill="#3a2a4d" d="M0 112l90-22 90 20 140-16v36H0z"/></svg><div class="s-bar"><span>▶︎ 再生</span><i></i><span>0:12</span></div></div>`,
 };
 // 実際の画面の写真（screens/）。[説明, 幅, 高さ]
 const PHOTOS = {
@@ -35,7 +35,8 @@ const PHOTOS = {
   set1: ['初期設定／リモコン設定の画面。「HDD／ディスク／USB-HDD設定」が選ばれている', 1000, 810],
   set2: ['HDD／ディスク／USB-HDD設定の画面。「USB-HDD設定」が選ばれている', 1000, 740],
   set3: ['USB-HDD設定の画面。「USB-HDDの取り外し」が選ばれている', 1000, 900],
-  eject: ['取り外しの確認画面。「実行」が選ばれている', 1100, 765],
+  eject: ['取り外しの確認画面。「実行」が選ばれている', 1100, 765, '3番のときの画面です。'],
+  ejectno: ['取り外しの確認画面。「登録番号は 3 です」の数字が赤い枠で囲まれている', 1100, 765, '例です。番号は毎回変わります。'],
   ready: ['「USB-HDDを安全に取り外す準備が出来ました」という画面', 1100, 690],
 };
 const photo = (k, [alt, w, h, cap = '実際のテレビ画面です。']) => `<figure class="tv"><img src="screens/${k}.jpg" alt="${alt}" width="${w}" height="${h}"><figcaption>${cap}</figcaption></figure>`;
@@ -55,15 +56,18 @@ const remote = b => `<div class="rc"><div class="whole">${remoteSvg(b)}<small>�
 let want = 0;
 const setWant = n => { want = n; try { sessionStorage.setItem('want', n); } catch { /* 保存できない環境でも使える */ } };
 try { want = +sessionStorage.getItem('want') || 0; } catch { /* 同上 */ }
+// いまつながっていて、これから切るHDDの番号。画面を見て選んでもらう
+let was = 0;
+const setWas = n => { was = n; try { sessionStorage.setItem('was', n); } catch { /* 同上 */ } };
+try { was = +sessionStorage.getItem('was') || 0; } catch { /* 同上 */ }
 const HDDS = ['1番', '2番', '3番'];
 const HUB = {
   // [入っているスイッチ, 光らせるスイッチ, 説明, 例]
-  off: [-1, [2], 'ついているスイッチを切る', '例：3番のHDDを使っていたとき'],
   none: [-1, [], '全部のスイッチが切れている', '全部「切」になっている'],
 };
 const hub = mode => {
   const n = want || 1;
-  const [on, marks, alt, note] = mode === 'on' ? [n - 1, [n - 1], `左から${n}番目のスイッチだけを入れる`, `${want ? '' : '例：'}${n}番のHDDを見たいとき`] : HUB[mode];
+  const [on, marks, alt, note] = mode === 'on' ? [n - 1, [n - 1], `左から${n}番目のスイッチだけを入れる`, `${want ? '' : '例：'}${n}番のHDDを見たいとき`] : mode === 'off' ? [-1, [(was || 3) - 1], `左から${was || 3}番目のスイッチを切る`, `${was ? '' : '例：'}${was || 3}番のスイッチを切ります`] : HUB[mode];
   return `<figure class="hub"><svg viewBox="0 0 380 216" role="img" aria-label="USBハブの絵。${alt}">
     <path d="M0 122h30" stroke="#1d1f21" stroke-width="12"/><rect x="22" y="56" width="354" height="154" rx="16" fill="#1d1f21"/>${[0, 1, 2, 3].map(i => {
       const x = 75 + i * 83, lit = marks.includes(i);
@@ -72,13 +76,13 @@ const hub = mode => {
         `<rect x="${x - 28}" y="68" width="56" height="7" rx="2" fill="#5a6170"/><rect x="${x - 26}" y="86" width="52" height="26" rx="3" fill="#c9ced2"/><rect x="${x - 21}" y="92" width="42" height="11" fill="#2463d1"/>` +
         `<rect x="${x - 28}" y="128" width="56" height="38" rx="4" fill="${lit ? '#ffd21f' : '#3b4045'}" stroke="#666" stroke-width="2"/>` +
         (lit ? `<rect class="halo" x="${x - 34}" y="122" width="68" height="50" rx="9"/>` : '') +
-        `<text x="${x}" y="148" font-size="20" fill="${lit ? '#10222c' : '#fff'}">${i === on ? '入' : '切'}</text>` +
+        `<text x="${x}" y="148" font-size="${mode === 'off' && lit ? 17 : 20}" fill="${lit ? '#10222c' : '#fff'}">${i === on ? '入' : mode === 'off' && lit ? '入→切' : '切'}</text>` +
         `<text x="${x}" y="190" font-size="13" fill="#fff">左から${i + 1}</text>`;
     }).join('')}</svg><figcaption>黒いUSBハブの絵です。${note}</figcaption></figure>`;
 };
 
 // ---------- 画面 ----------
-const back = (h, t) => `<a class="back" href="#${h}">◀ ${t}</a>`;
+const back = (h, t) => `<a class="back" href="#${h}">◀︎ ${t}</a>`;
 const thumb = {
   list: '<svg viewBox="0 0 64 48" aria-hidden="true"><rect class="a" width="64" height="42" rx="5"/><path class="b" d="M8 9h48v7H8z"/><path class="c" d="M8 20h34v5H8zM8 29h40v5H8z"/><path class="a" d="M20 44h24v4H20z"/></svg>',
   guide: '<svg viewBox="0 0 64 48" aria-hidden="true"><rect class="a" y="4" width="64" height="44" rx="5"/><path class="a" d="M14 0h6v8h-6zM44 0h6v8h-6z"/><path class="c" d="M7 16h14v12H7zM25 16h14v12H25zM43 16h14v12H43zM7 31h14v11H7zM43 31h14v11H43z"/><path class="b" d="M25 31h14v11H25z"/></svg>',
@@ -101,14 +105,17 @@ function home() {
 
 function step(key, n) {
   const g = GUIDES[key], s = g.steps[n - 1], total = g.steps.length;
+  if (key === 'hddsw' && n === 1) setWas(0);
+  const title = s.hub === 'on' && want ? `${want}番のスイッチを、1つだけ入れる` : s.hub === 'off' && was ? `この画面が出たら、${was}番のスイッチを切る` : s.t;
   return `<div class="stepview"><div class="head"><p class="where">${g.title}</p>
     <div class="dots" role="img" aria-label="全部で${total}つのうち${n}つめ">${g.steps.map((_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}<span>${n}／${total}</span></div>
-    <h1>${s.hub === 'on' && want ? `${want}番のスイッチを、1つだけ入れる` : s.t}</h1><p class="d">${s.d}</p>${s.skip ? `<p class="skip">${s.skip}</p>` : ''}${s.warn ? `<p class="warn small">${s.warn}</p>` : ''}</div>
+    <h1>${title}</h1>${was && (s.tv === 'eject' || s.hub === 'off') ? `<p class="was">切るのは <b>${was}</b> 番</p>` : ''}${s.d ? `<p class="d">${s.d}</p>` : ''}${s.skip ? `<p class="skip">${s.skip}</p>` : ''}${s.warn ? `<p class="warn small">${s.warn}</p>` : ''}</div>
     <div class="pics">${s.end ? tv(s.tv) + (s.b ? remote(s.b) : '') : (s.hub && s.tv ? tv(s.tv) : '') + (s.hub ? hub(s.hub) : '') + (s.b ? remote(s.b) : '') + (s.tv && !s.hub ? tv(s.tv) : '')}</div>
     ${want === 3 && (key === 'hddsw' && s.end || key === 'rec' && n === 5) ? '<a class="row" href="#movies">映画のさがし方</a>' : ''}
     ${s.end ? (g.note ? `<p class="warn">${g.note}</p>` : '') + `<div class="after">${g.after.map(([h, t]) => `<a class="row" href="#${h}">${t}</a>`).join('')}</div>` : ''}</div>
-    <div class="nav">${n > 1 ? `<a class="btn sub" href="#${key}-${n - 1}">◀ 前へ</a>` : `<a class="btn sub" href="#${g.from || 'top'}">◀ 前へ</a>`}
-    ${s.end ? '<a class="btn" href="#top">おわる</a>' : `<a class="btn" href="#${key}-${n + 1}">できた。次へ ▶</a>`}</div>`;
+    <div class="nav${s.ask ? ' ask' : ''}">${n > 1 ? `<a class="btn sub" href="#${key}-${n - 1}">◀︎ 前へ</a>` : `<a class="btn sub" href="#${g.from || 'top'}">◀︎ 前へ</a>`}
+    ${s.ask ? [1, 2, 3].map(i => `<a class="btn" data-was="${i}" href="#${i === want ? 'already' : `${key}-${n + 1}`}" aria-label="${i}番">${i}</a>`).join('')
+      : s.end ? '<a class="btn" href="#top">おわる</a>' : `<a class="btn" href="#${key}-${n + 1}">できた。次へ ▶︎</a>`}</div>`;
 }
 
 const play = () => back('top', '最初の画面') + `<h1>番組を見ている途中の操作</h1><p class="d">したいことを選ぶと、押すボタンが出ます。</p>
@@ -137,8 +144,8 @@ const usb = n => {
   <h2>今、何番がつながっていますか？</h2>
   ${tv(`usb${n}no`)}
   <p class="d">「録画一覧」で「USB-HDD」を選ぶと出ます。</p>
-  <a class="btn go" href="#rec-5">${n}番だった。番組を選ぶ ▶</a>
-  <a class="btn go sub" href="#hddsw-1">ちがう番号。${n}番に切り替える ▶</a>
+  <a class="btn go" href="#rec-5">${n}番だった。番組を選ぶ ▶︎</a>
+  <a class="btn go sub" href="#hddsw-1">ちがう番号。${n}番に切り替える ▶︎</a>
   <a class="row" href="#rec-1">番号の出し方がわからない</a>
   ${p.more ? `<a class="row" href="#${p.more[0]}">${p.more[1]}</a>` : ''}
   ${p.movies ? `<a class="row" href="#movies">映画のさがし方</a>` : ''}`;
@@ -149,7 +156,11 @@ const movies = () => back('usb-3', '3番のHDD') + `<h1>映画のさがし方</h
   ${tv('movies')}
   <h2>見つからないときはページを動かす</h2>
   ${remote(['skipb', 'skipf'])}
-  <a class="btn go" href="#rec-5">番組を選ぶ ▶</a>`;
+  <a class="btn go" href="#rec-5">番組を選ぶ ▶︎</a>`;
+
+const already = () => back('hddsw-7', '番号を選び直す') + `<h1>もう${want}番がつながっています</h1>${disks(want || 1)}
+  <p class="d">切り替えなくて大丈夫です。「キャンセル」を選んで「決定」を押します。</p>${remote(['right', 'ok'])}
+  <a class="btn go" href="#rec-3">番組を選ぶ ▶︎</a>`;
 
 const hdd = () => back('top', '最初の画面') + `<h1>どのHDDを見ますか？</h1>
   ${disks()}
@@ -186,8 +197,9 @@ function view(h) {
   if (h === 'help') return help();
   const u = h.match(/^usb-([123])$/);
   if (u) { setWant(+u[1]); return usb(want); }
-  if (!/^(rec|hddsw)-/.test(h) && h !== 'recover' && h !== 'movies') setWant(0);
+  if (!/^(rec|hddsw)-/.test(h) && h !== 'recover' && h !== 'movies' && h !== 'already') setWant(0);
   if (h === 'movies') return movies();
+  if (h === 'already' && want) return already();
   if (h === 'find') return find();
   if (h === 'hdd') return hdd();
   const p = PLAY.find(x => x.id === h), t = TROUBLE.find(x => x.id === h);
@@ -222,6 +234,7 @@ function draw() {
   if (!first) app.focus({ preventScroll: true });
   first = false;
 }
+app.addEventListener('click', e => { const n = e.target.closest('[data-was]'); if (n) setWas(+n.dataset.was); });
 addEventListener('hashchange', draw);
 app.addEventListener('input', e => { if (e.target.id === 'q') search(e.target.value); });
 
