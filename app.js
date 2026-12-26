@@ -338,10 +338,22 @@ const MENU = [
 ];
 const foot = document.getElementById('foot');
 // ページの下のほうが画面の外にはみ出して表示されたら、その分だけ下のメニューを持ち上げる
-if (window.IntersectionObserver && window.parent !== window) {
-  new IntersectionObserver(es => {
+if (window.parent !== window) {
+  let cut = 0;
+  const lift = () => {
+    // iPhone のホーム画面から開いた直後は、表示枠が画面と同じ高さのまま、時計の帯の分だけ下にずれることがある。
+    // 枠の高さ（画面の高さ − 上の約40の操作欄）で見分ける。ふつうのときは、さらに帯の分だけ低い
+    const { width: w, height: h } = screen, gap = h - innerHeight;
+    const clock = h <= 736 ? 20 : [852, 932].includes(h) ? 59 : [874, 912, 956].includes(h) ? 62 : 47;
+    const slid = /iPhone/.test(navigator.userAgent) && h > w && innerWidth <= w && gap >= 28 && gap <= 52 ? clock : 0;
+    document.documentElement.style.setProperty('--lift', `${Math.max(cut, slid)}px`);
+  };
+  addEventListener('resize', lift);
+  lift();
+  if (window.IntersectionObserver) new IntersectionObserver(es => {
     const { boundingClientRect: a, intersectionRect: b } = es.at(-1), over = b.height ? Math.round(a.bottom - b.bottom) : 0;
-    document.documentElement.style.setProperty('--lift', `${over > 3 && over < 160 ? over : 0}px`);
+    cut = over > 3 && over < 160 ? over : 0;
+    lift();
   }, { threshold: Array.from({ length: 201 }, (_, i) => i / 200) }).observe(document.body);
 }
 let first = true;
