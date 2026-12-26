@@ -127,7 +127,7 @@ function home() {
   return `${memo ? `<section class="keepbox"><h2>📌 覚えている番組</h2>${place()}
     <a class="btn go" href="#memo">この番組を見る ▶︎</a><a class="btn go sub" href="#forget">✕ 覚えた番組を消す</a></section>` : ''}<h1>何をしますか？</h1>
   <nav class="cards" aria-label="したいこと">
-    ${card('where', 'find', '番組名で選んで見る', '見たい番組が決まっているとき')}
+    ${card('where', 'find', '番組名で選んで見る', '名前を入れる・一覧から選ぶ')}
     ${card('find', 'list', '種類で選んで見る', '映画・ドラマ・バラエティなど')}
     ${card('week-1', 'guide', GUIDES.week.title, GUIDES.week.short)}
     ${card('play', 'play', '早送り・一時停止', '見ている途中の操作')}
@@ -191,10 +191,10 @@ const disks = n => `<div class="disks">${[1, 2, 3].map(i => {
 const FINDER = 'https://claude.ai/artifact/Y1V8hE1YuqAeHKi7ejNEDy';
 const byName = `<a class="btn go" href="#where">🔍 番組名で選んで見る ▶︎</a>`;
 const where = () => back('find', '選び直す') + `<h1>番組名で選んで見る</h1>
-  <ol class="flow"><li><b>番組名</b>を入れる</li><li><b>「この番組を見る」</b>を押す</li><li>案内どおり<b>リモコン</b>を押す</li></ol>
-  <a class="btn go" href="${FINDER}" target="_blank" rel="noopener">番組名を入れる画面へ ↗︎</a>
+  <ol class="flow"><li><b>名前</b>を入れるか<b>一覧</b>を開く</li><li>見たい<b>番組</b>を選ぶ</li><li>案内どおり<b>リモコン</b>を押す</li></ol>
+  <a class="btn go" href="${FINDER}" target="_blank" rel="noopener">番組を選ぶ画面へ ↗︎</a>
   <div class="hit" role="img" aria-label="録画さがしの結果の例。いちばん下に「この番組を見る」ボタンがある"><b>番組の名前</b><p><i>USB-HDD 3</i>${spot(2, 4)}</p><p class="open">この番組を見る ▶︎</p></div>
-  <p class="cap">番組が見つかると、このように出ます。</p>
+  <p class="cap">名前でさがすと、このように出ます。</p>
   <a class="row" href="#find">出てこないときは、種類で選ぶ</a>
   <h2>HDDの番号がわかっているとき</h2>${disks()}`;
 
@@ -220,7 +220,7 @@ const find = () => `<h1>何を見ますか？</h1>
 let seekDrama = false;
 const drama = () => back('find', '選び直す') + `<h1>ドラマは、2番か3番にあります</h1>${disks([2, 3])}
   ${byName}
-  <h2>番組名がわからないとき</h2>
+  <h2>テレビの画面を見ながら選ぶとき</h2>
   <a class="btn go sub" href="#look-1">今つながっているHDDの中を見る ▶︎</a>`;
 const dramaIn = n => n === 1
   ? `<h1>今は、1番のバラエティです</h1>${disks(1)}<p class="d">ドラマのHDDに切り替えます。まず3番、なければ2番を見ます。</p>
