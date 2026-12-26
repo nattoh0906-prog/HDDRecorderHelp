@@ -167,15 +167,29 @@ const disks = n => `<div class="disks">${[1, 2, 3].map(i => {
   return n ? `<div class="${[n].flat().includes(i) ? 'on' : 'off'}">${inner}</div>` : `<a href="#usb-${i}">${inner}</a>`;
 }).join('')}</div>`;
 
+// 番組がどのHDDにあるかは、別アプリ「録画さがし」で調べる
+const FINDER = 'https://claude.ai/artifact/Y1V8hE1YuqAeHKi7ejNEDy';
+const byName = `<a class="btn go" href="#where">🔍 番組の名前でさがす ▶︎</a>`;
+const where = () => back('find', '選び直す') + `<h1>番組の名前でさがす</h1>
+  <a class="btn go" href="${FINDER}" target="_blank" rel="noopener">「録画さがし」を開く ↗︎</a>
+  <p class="d">番組の名前を入れると、場所が出ます。</p>
+  <div class="hit" role="img" aria-label="結果の例。USB-HDD 3、2ページ目、上から4番目"><b>番組の名前</b><p><i>USB-HDD 3</i><span><em>2</em>ページ目</span><span>上から<em>4</em>番目</span></p></div>
+  <p class="cap">結果の例です。ページと順番も、メモしてください。</p>
+  <h2>ここに戻って、出た番号を押す</h2>${disks()}
+  <a class="row" href="#find">出てこなかった（まだ載っていない番組もあります）</a>`;
+
 const find = () => `<h1>何を見ますか？</h1>
+  ${byName}
   <div class="tiles">${[['usb-3', '🎬', '映画', '3番'], ['drama', '🎭', 'ドラマ', '2番か3番'], ['usb-1', '😆', 'バラエティ', '1番'], ['rec-1', '🆕', '録画したばかり', 'レコーダーの中'], ['kid-1', '👦', '子どもの番組', 'レコーダーの中'], ['week-1', '📅', '最近2週間の民放', '日テレ・朝日・TBS・フジ']]
     .map(([h, e, t, d]) => `<a href="#${h}"><em aria-hidden="true">${e}</em><b>${t}</b><small>${d}</small></a>`).join('')}</div>`;
 
 // ドラマは2番か3番。どちらかは見る人にわからないので、今つながっているほうから探す
 let seekDrama = false;
 const drama = () => back('find', '選び直す') + `<h1>ドラマは、2番か3番にあります</h1>${disks([2, 3])}
+  ${byName}
+  <h2>名前でわからないとき</h2>
   <p class="d">今つながっているほうから、さがします。</p>
-  <a class="btn go" href="#look-1">テレビをつける所から ▶︎</a>
+  <a class="btn go sub" href="#look-1">テレビをつける所から ▶︎</a>
   <a class="btn go sub" href="#look-3">もう画面が出ている ▶︎</a>`;
 const dramaIn = n => n === 1
   ? `<h1>今は、1番のバラエティです</h1>${disks(1)}<p class="d">ドラマのHDDに切り替えます。まず3番、なければ2番を見ます。</p>
@@ -229,6 +243,7 @@ const INDEX = [
   ...Object.entries(PLACES).map(([n, p]) => ['usb-' + n, p.t, p.words]),
   ...PLAY.map(p => [p.id, p.t, p.words + p.d]),
   ...TROUBLE.map(t => [t.id, t.t, t.words + t.s.join('')]),
+  ['where', '番組の名前でさがす', '題名 タイトル 検索 どこ 何番 録画さがし'],
   ['drama', 'ドラマは、2番か3番にあります', 'ドラマ 連続'],
   ['movies', '映画のさがし方', '映画 シリーズ フォルダ まとめ 3番'],
   ['hdd', '外付けHDDのしくみ', '外付け USB ハードディスク つなぎ替え'],
@@ -259,6 +274,7 @@ function view(h) {
   if (h === 'movies') return movies();
   if (h === 'already' && want) return already();
   if (h === 'drama') return drama();
+  if (h === 'where') return where();
   if (h === 'find') return find();
   if (h === 'hdd') return hdd();
   const p = PLAY.find(x => x.id === h), t = TROUBLE.find(x => x.id === h);
